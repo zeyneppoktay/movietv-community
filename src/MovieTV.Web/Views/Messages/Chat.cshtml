@@ -1,0 +1,116 @@
+@model MovieTV.Web.Models.Messaging.ChatPageModel
+@section Head { <link rel="stylesheet" href="~/css/messages.css" asp-append-version="true"> }
+<div class="container mc-shell" id="mc"
+     data-conversation-id="@(Model.ConversationId?.ToString() ?? "")" data-new-status="@(Model.NewStatus ?? "")"
+     data-new-user="@(Model.NewUserName ?? "")" data-new-name="@(Model.NewDisplayName ?? "")"
+     data-max="@Model.MaxBodyLength" data-page-size="@Model.PageSize">
+  <noscript><p class="form-error" role="alert">JavaScript is required to use messages.</p></noscript>
+
+  <div class="mc" id="mc-root" data-view="list">
+    @* ---------------------------------------------------------------- left: conversations and the members I follow *@
+    <aside class="mc-side" id="mc-side" aria-label="Conversations and contacts">
+      <header class="mc-side-head"><h1>Messages</h1></header>
+      <div class="mc-side-scroll">
+        <section aria-labelledby="mc-conv-h">
+          <h2 id="mc-conv-h" class="mc-h">Conversations</h2>
+          <p class="small muted mc-note-small" id="mc-list-status" role="status" aria-live="polite">Loading&hellip;</p>
+          <ul class="mc-list" id="mc-list" aria-label="Your conversations"></ul>
+          <p class="small muted mc-note-small" id="mc-list-empty" hidden>No conversations yet. Choose someone you follow below to start one.</p>
+          <div class="mc-error-small" id="mc-list-error" role="alert" hidden>
+            <span id="mc-list-error-text">We couldn't load your conversations.</span>
+            <button class="btn btn-sm" type="button" id="mc-list-retry">Try again</button>
+          </div>
+          <button class="btn btn-sm mc-more" type="button" id="mc-list-more" hidden>Show more conversations</button>
+        </section>
+
+        <section aria-labelledby="mc-follow-h" id="mc-contacts">
+          <h2 id="mc-follow-h" class="mc-h">Following</h2>
+          <p class="small muted mc-note-small" id="mc-contacts-note" role="status" hidden></p>
+          <ul class="mc-list" id="mc-contacts-list" aria-label="Members you follow"></ul>
+          <p class="small muted mc-note-small" id="mc-contacts-empty" hidden>You aren't following anyone yet. Find members in the <a href="/Members">member directory</a> and they will appear here.</p>
+          <button class="btn btn-sm mc-more" type="button" id="mc-contacts-more" hidden>Show more</button>
+        </section>
+
+        <section aria-labelledby="mc-blocked-h" id="mc-blocked" hidden>
+          <h2 id="mc-blocked-h" class="mc-h">Blocked members</h2>
+          <p class="small muted mc-note-small">Blocked members can't message you and aren't told.</p>
+          <ul class="mc-list" id="mc-blocked-list"></ul>
+        </section>
+      </div>
+    </aside>
+
+    @* ---------------------------------------------------------------- right: the open conversation *@
+    <section class="mc-main" id="mc-main" aria-label="Conversation">
+      <div class="mc-placeholder" id="mc-placeholder">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg>
+        <h2>Select a conversation</h2>
+        <p>Choose a conversation on the left, or someone you follow, to start chatting.</p>
+      </div>
+
+      <div class="mc-pane" id="mc-pane" hidden>
+        <header class="mc-pane-head">
+          <button class="btn btn-ghost mc-back" type="button" id="mc-back" aria-label="Back to conversations">&larr;</button>
+          <span class="avatar" id="mc-avatar" aria-hidden="true"></span>
+          <div class="mc-pane-id"><a id="mc-title" href="#"></a><span class="small muted" id="mc-sub"></span></div>
+          <button class="btn btn-sm btn-ghost" type="button" id="mc-block-btn" aria-pressed="false" hidden>Block</button>
+        </header>
+
+        <p class="small muted mc-status" id="mc-status" role="status" aria-live="polite"></p>
+        <div class="mc-scroll" id="mc-scroll" tabindex="-1">
+          <button class="btn btn-sm mc-older" type="button" id="mc-older" hidden>Load earlier messages</button>
+          <ol class="mc-thread" id="mc-thread" aria-label="Messages in this conversation"></ol>
+          <p class="mc-thread-empty" id="mc-thread-empty" hidden>No messages yet. Say hello below.</p>
+          <div class="mc-error" id="mc-error" role="alert" hidden>
+            <h3>We couldn't load this conversation</h3><p id="mc-error-text">Please try again.</p>
+            <button class="btn btn-primary" type="button" id="mc-retry">Try again</button>
+          </div>
+          <div class="mc-eligibility" id="mc-ineligible" hidden>
+            <h3 id="mc-ineligible-title"></h3><p id="mc-ineligible-text"></p>
+            <a class="btn btn-primary" id="mc-ineligible-link" href="/Profile/Settings" hidden>Open profile settings</a>
+          </div>
+        </div>
+
+        <p class="form-error mc-note" id="mc-unavailable" role="status" hidden>Messages can't be sent in this conversation right now. You can still read the earlier ones.</p>
+        <p class="form-ok mc-note" id="mc-blocked-note" role="status" hidden>You blocked this member. Unblock them to send messages again.</p>
+
+        <form class="mc-composer" id="mc-form" novalidate>
+          <label class="sr-only" for="mc-body">Message</label>
+          <textarea id="mc-body" name="body" rows="1" maxlength="@Model.MaxBodyLength" placeholder="Write a message&hellip;" aria-describedby="mc-hint mc-body-err"></textarea>
+          <button class="btn btn-primary mc-send" type="submit" id="mc-send" aria-label="Send message">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+            <span>Send</span>
+          </button>
+          <div class="mc-composer-meta">
+            <span class="small muted" id="mc-hint">Enter to send &middot; Shift+Enter for a new line &middot; <span id="mc-count">0</span> / @Model.MaxBodyLength</span>
+            <span class="field-error" id="mc-body-err" role="alert"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <dialog class="dlg" id="msg-report-dlg" aria-labelledby="msg-report-title">
+    <form id="msg-report-form" method="dialog" novalidate>
+      <h2 id="msg-report-title">Report this message</h2>
+      <p class="small muted">Only this one message is sent to the moderators. They cannot read the rest of your conversation.</p>
+      <div class="field"><label for="msg-report-reason">Reason</label>
+        <select class="input" id="msg-report-reason" name="reason">
+          <option value="Harassment">Harassment</option><option value="Spam">Spam</option><option value="Inappropriate">Inappropriate content</option>
+          <option value="Threat">Threat</option><option value="Other">Other</option>
+        </select></div>
+      <div class="field"><label for="msg-report-note">Note (optional)</label>
+        <textarea class="input" id="msg-report-note" name="note" rows="3" maxlength="500"></textarea></div>
+      <p class="field-error" id="msg-report-err" role="alert"></p>
+      <div class="dlg-actions"><button class="btn btn-primary" type="submit">Send report</button><button class="btn btn-ghost" type="button" id="msg-report-cancel">Cancel</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="dlg" id="mc-confirm" aria-labelledby="mc-confirm-title">
+    <form method="dialog" id="mc-confirm-form">
+      <h2 id="mc-confirm-title">Are you sure?</h2>
+      <p id="mc-confirm-text"></p>
+      <div class="dlg-actions"><button class="btn btn-primary" type="submit" value="ok" id="mc-confirm-ok">Confirm</button><button class="btn btn-ghost" type="submit" value="cancel" id="mc-confirm-cancel">Cancel</button></div>
+    </form>
+  </dialog>
+</div>
+@section Scripts { <script src="~/js/messages.js" asp-append-version="true"></script> }

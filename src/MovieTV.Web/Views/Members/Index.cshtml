@@ -1,0 +1,109 @@
+@model MembersPageViewModel
+@{
+    var m = Model.Members;
+    string Page(int p) => "/Members?page=" + p + (m.Query.Length > 0 ? "&q=" + Uri.EscapeDataString(m.Query) : "");
+}
+@section Head {
+  <link rel="stylesheet" href="~/css/public-profile.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/members.css" asp-append-version="true">
+}
+<div class="container pp" id="members-page" data-auth="@(Model.IsAuthenticated ? "1" : "0")">
+  <div class="page-head">
+    <h1 id="members-title">Members</h1>
+    <p class="lead">Find people to follow. Only members who chose a public profile are listed; private profiles never appear.</p>
+  </div>
+
+  <form class="mem-search" method="get" action="/Members" role="search" id="mem-search-form">
+    <label class="sr-only" for="mem-q">Search members by name or username</label>
+    <input class="input" id="mem-q" name="q" type="search" maxlength="50" value="@m.Query" placeholder="Search by name or username" autocomplete="off">
+    <button class="btn btn-primary" type="submit">Search</button>
+    @if (m.Query.Length > 0) { <a class="btn" href="/Members" id="mem-clear">Clear</a> }
+  </form>
+  <p class="small muted pp-msg" id="mem-msg" role="status" aria-live="polite" hidden></p>
+
+  <section aria-labelledby="mem-real-h">
+    <h2 id="mem-real-h">Community members <span class="small muted" id="mem-total">(@m.Total)</span></h2>
+    @if (m.Items.Count == 0)
+    {
+      <div class="empty-results" id="mem-empty">
+        <h3>@(m.Query.Length > 0 ? "No members match your search" : "No public members yet")</h3>
+        <p class="muted">Members appear here once they make their profile public in their settings.</p>
+      </div>
+    }
+    else
+    {
+      <ul class="pp-members mem-list" id="mem-list">
+        @foreach (var x in m.Items)
+        {
+          <li class="pp-member mem-card" data-username="@x.UserName" data-following="@(x.IsFollowing ? "1" : "0")">
+            <a class="p-title" href="/u/@x.UserName">@x.DisplayName</a>
+            <span class="small muted">@("@" + x.UserName)</span>
+            @if (!string.IsNullOrWhiteSpace(x.Bio)) { <p class="p-text">@x.Bio</p> }
+            <span class="small muted"><b class="mem-count">@x.FollowerCount</b> <span class="mem-count-label">@(x.FollowerCount == 1 ? "follower" : "followers")</span></span>
+            <span class="mem-actions">
+              @if (Model.IsAuthenticated && !Model.ViewerCanFollow)
+              {
+                <span class="small muted mem-no-follow">Demo accounts can't follow members.</span>
+              }
+              else if (Model.IsAuthenticated)
+              {
+                <button class="btn btn-primary mem-follow" type="button" aria-pressed="@(x.IsFollowing ? "true" : "false")">@(x.IsFollowing ? "Unfollow" : "Follow")</button>
+              }
+              else
+              {
+                <a class="btn btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@("/Members")">Sign in to follow</a>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+      @if (Model.TotalPages > 1)
+      {
+        <nav class="pager" aria-label="Pages">
+          @if (m.Page > 1) { <a class="btn" href="@Page(m.Page - 1)">Previous</a> }
+          <span class="pager-info">Page @m.Page of @Model.TotalPages</span>
+          @if (m.Page < Model.TotalPages) { <a class="btn" href="@Page(m.Page + 1)">Next</a> }
+        </nav>
+      }
+    }
+  </section>
+
+  <section class="mem-demo" aria-labelledby="mem-demo-h" id="mem-demo">
+    <h2 id="mem-demo-h">Demo community (fictional)</h2>
+    <p class="small muted" id="mem-demo-note">These are fictional sample members created for the project demo. They are not real people and are not counted anywhere. You can follow the ones marked as fictional characters; the others cannot be followed.</p>
+    @if (Model.Result.Demo.Count == 0)
+    {
+      <p class="muted" id="mem-demo-empty">@(m.Query.Length > 0 ? "No demo members match your search." : "No demo members to show.")</p>
+    }
+    else
+    {
+      <ul class="pp-members" id="mem-demo-list">
+        @foreach (var d in Model.Result.Demo)
+        {
+          var character = MovieTV.Web.Services.Social.FictionalFollow.Allows(true, d.UserName);
+          var followed = Model.Result.FollowedCharacters.Contains(d.UserName);
+          <li class="pp-member">
+            <a class="p-title" href="/u/@d.UserName">@d.DisplayName</a>
+            <span class="small muted">@("@" + d.UserName)</span>
+            <span class="tag-sample" title="Fictional sample member">Sample / Fictional</span>
+            @if (!string.IsNullOrWhiteSpace(d.Bio)) { <p class="p-text">@d.Bio</p> }
+            @if (character)
+            {
+              <span class="mem-actions mem-card" data-username="@d.UserName" data-following="@(followed ? "1" : "0")">
+                @if (Model.IsAuthenticated && Model.ViewerCanFollow)
+                {
+                  <button class="btn btn-primary mem-follow" type="button" aria-pressed="@(followed ? "true" : "false")">@(followed ? "Unfollow" : "Follow")</button>
+                }
+                else if (!Model.IsAuthenticated)
+                {
+                  <a class="btn btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@("/Members")">Sign in to follow</a>
+                }
+              </span>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>
+@section Scripts { <script src="~/js/members.js" asp-append-version="true"></script> }

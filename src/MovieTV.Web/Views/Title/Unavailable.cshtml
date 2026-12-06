@@ -1,0 +1,7 @@
+@{ ViewData["Page"] = "error"; }
+<div class="container"><section class="panel-section" style="margin-top:32px" role="alert">
+  <p class="eyebrow">Temporarily unavailable</p>
+  <h1>We couldn't load this title</h1>
+  <p class="muted">Movie and TV data is temporarily unavailable. This is not a problem with your account. Please try again in a moment.</p>
+  <p><a class="btn btn-primary" href="@Context.Request.Path">Try again</a> <a class="btn" asp-controller="Browse" asp-action="Index">Back to Browse</a></p>
+</section></div>

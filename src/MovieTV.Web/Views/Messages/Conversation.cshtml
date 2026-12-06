@@ -1,0 +1,67 @@
+@model MovieTV.Web.Models.Messaging.ConversationPageModel
+@{
+    var d = Model.Detail;
+    var initials = string.Concat(d.Other.DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpperInvariant(s[0])));
+    if (initials.Length == 0) initials = "?";
+}
+@section Head { <link rel="stylesheet" href="~/css/messages.css" asp-append-version="true"> }
+<div class="container msg" id="msg-conversation" data-id="@d.Id" data-user="@d.Other.UserName" data-max="@Model.MaxBodyLength" data-page-size="@Model.PageSize">
+  <p class="small"><a href="/Messages">&larr; All messages</a></p>
+  <div class="msg-head">
+    <span class="avatar" style="background:linear-gradient(135deg,hsl(265 42% 38%),hsl(305 38% 24%))" aria-hidden="true">@initials</span>
+    <div class="msg-head-id">
+      <h1>@d.Other.DisplayName</h1>
+      @if (d.Other.ProfileAvailable)
+      {
+        <p class="small"><a href="/u/@Uri.EscapeDataString(d.Other.UserName)">@("@" + d.Other.UserName)</a></p>
+      }
+      else
+      {
+        <p class="small muted">@("@" + d.Other.UserName) · profile not available</p>
+      }
+    </div>
+    <button class="btn btn-sm btn-ghost" type="button" id="msg-block-btn" aria-pressed="@(d.YouBlockedThem ? "true" : "false")">@(d.YouBlockedThem ? "Unblock" : "Block")</button>
+  </div>
+  <noscript><p class="form-error" role="alert">JavaScript is required to read and send messages.</p></noscript>
+
+  <p class="small muted" id="msg-status" role="status" aria-live="polite"></p>
+  <div class="msg-thread-wrap">
+    <button class="btn btn-sm" type="button" id="msg-older" hidden>Load earlier messages</button>
+    <ol class="msg-thread" id="msg-thread" aria-label="Messages in this conversation"></ol>
+    <div class="empty-results" id="msg-empty" hidden><h3>No messages to show</h3><p>Say hello below.</p></div>
+    <div class="empty-results error-state" id="msg-error" role="alert" hidden>
+      <h3>We couldn't load this conversation</h3><p id="msg-error-text">Please try again.</p>
+      <button class="btn btn-primary" type="button" id="msg-retry" style="margin-top:14px">Try again</button>
+    </div>
+  </div>
+
+  <p class="form-error" id="msg-unavailable" role="status" hidden>Messages can't be sent in this conversation right now. You can still read the earlier ones.</p>
+  <p class="form-ok" id="msg-blocked-note" role="status" hidden>You blocked this member. Unblock them to send messages again.</p>
+
+  <form class="msg-composer" id="msg-form" novalidate>
+    <div class="field">
+      <label for="msg-body">Your message</label>
+      <textarea class="input" id="msg-body" name="body" rows="3" maxlength="@Model.MaxBodyLength" aria-describedby="msg-count msg-body-err" placeholder="Write a message…"></textarea>
+      <span class="hint"><span id="msg-count">0</span> / @Model.MaxBodyLength characters · Enter to send, Shift+Enter for a new line</span>
+      <span class="field-error" id="msg-body-err" role="alert"></span>
+    </div>
+    <div class="row-actions"><button class="btn btn-primary" type="submit" id="msg-send">Send</button></div>
+  </form>
+
+  <dialog class="dlg" id="msg-report-dlg" aria-labelledby="msg-report-title">
+    <form id="msg-report-form" method="dialog" novalidate>
+      <h2 id="msg-report-title">Report this message</h2>
+      <p class="small muted">Only this one message is sent to the moderators. They cannot read the rest of your conversation.</p>
+      <div class="field"><label for="msg-report-reason">Reason</label>
+        <select class="input" id="msg-report-reason" name="reason">
+          <option value="Harassment">Harassment</option><option value="Spam">Spam</option><option value="Inappropriate">Inappropriate content</option>
+          <option value="Threat">Threat</option><option value="Other">Other</option>
+        </select></div>
+      <div class="field"><label for="msg-report-note">Note (optional)</label>
+        <textarea class="input" id="msg-report-note" name="note" rows="3" maxlength="500"></textarea></div>
+      <p class="field-error" id="msg-report-err" role="alert"></p>
+      <div class="dlg-actions"><button class="btn btn-primary" type="submit">Send report</button><button class="btn btn-ghost" type="button" id="msg-report-cancel">Cancel</button></div>
+    </form>
+  </dialog>
+</div>
+@section Scripts { <script src="~/js/messages.js" asp-append-version="true"></script> }

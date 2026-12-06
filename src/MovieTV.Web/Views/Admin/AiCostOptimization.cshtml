@@ -1,0 +1,64 @@
+@{ ViewData["Page"] = "admin-ai"; }
+@section Head { <link rel="stylesheet" href="~/css/admin-ai.css" asp-append-version="true" /> }
+<div class="container" id="ai-admin">
+  <div class="page-head">
+    <h1>AI Cost Optimization</h1>
+    <p class="lead">Which AI providers the site may use, how much they were used, and what that would cost at official list prices. Administrators only.</p>
+    <p class="small"><a href="/Admin">&larr; Moderation</a></p>
+  </div>
+
+  <p class="aa-note" role="note">
+    <b>What is real here.</b> Requests, tokens, fallbacks and failures are measured from this site's own AI calls. Token counts marked <i>estimated</i> are a local estimate,
+    not the provider's figure. <b>Reference cost</b> is tokens times an official <i>list</i> price and is not money this site paid; free tiers bill nothing.
+    <b>Billed cost</b> appears only when a provider reports it. Quota is shown as <i>reported</i> by the provider, <i>estimated</i> by this site from a known limit, or <i>unknown</i>.
+    API keys are never shown, only whether one is configured.
+  </p>
+
+  <div class="aa-toolbar">
+    <label for="aa-days" class="small">Period</label>
+    <select id="aa-days" aria-label="Reporting period">
+      <option value="1">Last 24 hours</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
+    </select>
+    <button class="btn" type="button" id="aa-refresh">Refresh</button>
+    <button class="btn btn-ghost" type="button" id="aa-clear-cache">Clear public cache</button>
+    <span id="aa-status" class="small muted" role="status" aria-live="polite">Loading…</span>
+  </div>
+
+  <div class="empty-results error-state" id="aa-error" role="alert" hidden><h3>We couldn't load the AI data</h3><p id="aa-error-text">Please try again.</p></div>
+
+  <section aria-labelledby="aa-h-tiles"><h2 id="aa-h-tiles" class="aa-h">Summary</h2><div class="aa-tiles" id="aa-tiles" aria-busy="true"></div></section>
+
+  <section aria-labelledby="aa-h-routing">
+    <h2 id="aa-h-routing" class="aa-h">Provider rotation</h2>
+    <p class="small muted">Public requests go to Groq first, then the other free cloud providers in priority order, then the local model, then the demo AI (where allowed). Text typed into Mood Discovery goes to Groq, then Ollama, then the demo AI (where allowed). Chat goes to Ollama, then the demo AI. Other requests that carry member data go only to Ollama, and fail with a clear message if it is unavailable.</p>
+    <div class="aa-two" id="aa-routing"></div>
+  </section>
+
+  <section aria-labelledby="aa-h-providers">
+    <h2 id="aa-h-providers" class="aa-h">Providers</h2>
+    <p class="small muted">Every provider that was researched is listed. Only those marked <b>connected</b> can be called; the rest are shown so nothing looks operational that is not.
+      Privacy eligibility is decided separately for public-catalog and member-derived requests and cannot be changed from this page.</p>
+    <div class="aa-providers" id="aa-providers"></div>
+  </section>
+
+  <section aria-labelledby="aa-h-usage">
+    <h2 id="aa-h-usage" class="aa-h">Usage and cost by provider and model</h2>
+    <div class="aa-scroll"><table class="aa-table" id="aa-usage"><caption class="sr-only">Usage by provider and model</caption></table></div>
+    <div class="aa-two">
+      <div><h3 class="aa-h3">Outcomes</h3><ul class="aa-list" id="aa-outcomes"></ul></div>
+      <div><h3 class="aa-h3">By capability and data class</h3><ul class="aa-list" id="aa-capabilities"></ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="aa-h-events">
+    <h2 id="aa-h-events" class="aa-h">Fallbacks and failures</h2>
+    <h3 class="aa-h3">Recent fallback attempts</h3><ul class="aa-list" id="aa-fallbacks"></ul>
+    <h3 class="aa-h3">Provider events (rate limits, circuit breaker, authentication, admin changes)</h3><ul class="aa-list" id="aa-events"></ul>
+  </section>
+
+  <details class="aa-details"><summary>Reference list prices and limits in force</summary>
+    <div class="aa-scroll"><table class="aa-table" id="aa-prices"><caption class="sr-only">Official list prices</caption></table></div>
+    <p class="small muted" id="aa-settings"></p>
+  </details>
+</div>
+@section Scripts { <script src="~/js/admin-ai.js" asp-append-version="true"></script> }

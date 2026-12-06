@@ -1,0 +1,15 @@
+@{ ViewData["Page"] = "admin"; }
+<div class="container">
+  <div class="page-head"><h1>Moderation</h1><p class="lead">Review community reviews and remove ones that break the rules. Removed reviews are hidden from everyone except their author, who is told.</p><p class="small"><a href="/Admin/AiCostOptimization">AI Cost Optimization &rarr;</a> Provider pool, usage, quota and cost governance.</p></div>
+
+  <div class="feed-filter" id="admin-filter" role="group" aria-label="Filter reviews"></div>
+  <p id="admin-count" role="status" aria-live="polite">Loading…</p>
+
+  <div id="admin-region" aria-busy="true">
+    <ol class="admin-list" id="admin-list"></ol>
+    <div class="empty-results" id="admin-empty" hidden><h3>No reviews here</h3><p>There is nothing to show for this filter.</p></div>
+    <div class="empty-results error-state" id="admin-error" role="alert" hidden><h3>We couldn't load the reviews</h3><p id="admin-error-text">Please try again.</p><button class="btn btn-primary" type="button" id="admin-retry" style="margin-top:14px">Try again</button></div>
+    <nav class="pager" id="admin-pager" aria-label="Result pages" hidden></nav>
+  </div>
+</div>
+@section Scripts { <script src="~/js/admin.js" asp-append-version="true"></script> }

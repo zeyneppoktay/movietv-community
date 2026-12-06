@@ -1,0 +1,22 @@
+@model MovieTV.Web.Models.Messaging.ProfileMessageActionsModel
+@* Message / Block / Unblock controls for a public profile. Self-contained: it loads its own script and styles. The server decides everything; the buttons only call the API. *@
+@if (!Model.IsSelf)
+{
+  <link rel="stylesheet" href="~/css/messages.css" asp-append-version="true">
+  <div class="msg-actions" data-msg-actions data-user="@Model.TargetUserName">
+    @if (Model.IsAuthenticated)
+    {
+      <a class="btn" id="msg-profile-message" href="/Messages/New/@Uri.EscapeDataString(Model.TargetUserName)">Message</a>
+      <button class="btn btn-ghost" type="button" id="msg-profile-block" aria-pressed="false">Block</button>
+    }
+    else
+    {
+      <a class="btn" id="msg-profile-signin" href="/Account/Login?returnUrl=@Uri.EscapeDataString("/u/" + Model.TargetUserName)">Sign in to message</a>
+    }
+    <span class="small muted" data-msg-status role="status" aria-live="polite"></span>
+  </div>
+  @if (Model.IsAuthenticated)
+  {
+    <script src="~/js/messages.js" defer asp-append-version="true"></script>
+  }
+}

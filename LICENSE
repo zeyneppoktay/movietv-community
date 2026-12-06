@@ -1,0 +1,20 @@
+Copyright (c) 2026 Zeynep Oktay (https://github.com/zeyneppoktay)
+All rights reserved.
+
+This repository and all of its contents, including source code, tests,
+database scripts, documentation, designs and the concept of the
+application as expressed in them, are the property of the copyright holder.
+
+The repository is made available for viewing only. No permission is granted
+to use, copy, modify, merge, publish, distribute, sublicense, sell, or create
+derivative works from any part of it, in whole or in part, for any purpose,
+without the prior written permission of the copyright holder.
+
+Viewing and forking within the GitHub website, to the extent required by the
+GitHub Terms of Service, does not grant any further rights.
+
+Third-party components (ASP.NET Core, Entity Framework Core, SQLite and other
+NuGet packages) remain under their own licenses. Catalog data is provided by
+TMDB; this product uses the TMDB API but is not endorsed or certified by TMDB.
+
+For permission requests, contact the copyright holder through GitHub.

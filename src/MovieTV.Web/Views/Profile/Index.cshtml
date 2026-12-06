@@ -1,0 +1,103 @@
+@model ProfileViewModel
+@using System.Globalization
+@using MovieTV.Web.Data.Entities
+@using MovieTV.Web.Models.Catalog
+@{
+    var inv = CultureInfo.InvariantCulture;
+    string Day(DateTime d) => d.ToString("d MMM yyyy", inv);
+    string Stars(double s) => s.ToString("0.0", inv);
+    string StatusLabel(WatchStatus s) => s switch { WatchStatus.Planned => "Planned", WatchStatus.Watching => "Watching", _ => "Watched" };
+}
+<div class="container">
+  <div class="page-head profile-head">
+    <span class="avatar lg" style="background:linear-gradient(135deg,hsl(265 42% 38%),hsl(305 38% 24%))" aria-hidden="true">@Model.Initials</span>
+    <div>
+      <h1 id="profile-name">@Model.DisplayName</h1>
+      <p class="lead" id="profile-username">@("@" + Model.UserName)</p>
+      <ul class="chip-row" aria-label="Account" style="list-style:none;padding:0;margin:12px 0 0">
+        <li><span class="chip">@(Model.IsAdmin ? "Admin" : "Member")</span></li>
+        <li><span class="chip">Member since @Day(Model.MemberSinceUtc)</span></li>
+      </ul>
+    </div>
+  </div>
+  <p class="small muted">This page is private: only you can see it.</p>
+  <div class="row-actions" id="profile-links" style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px">
+    <a class="btn" id="profile-settings-link" asp-controller="Profile" asp-action="Settings">Edit profile and privacy</a>
+    <a class="btn" id="profile-public-link" href="/u/@Model.UserName">View my public profile</a>
+  </div>
+
+  <div class="kpis" role="group" aria-label="Your activity">
+    <div class="kpi" data-stat="ratings"><b>@Model.RatingCount</b><span>Ratings given</span>@if (Model.AverageStars is { } avg) { <small class="muted">Average @Stars(avg) of 5</small> }</div>
+    <div class="kpi" data-stat="reviews"><b>@Model.ReviewCount</b><span>Reviews written</span>@if (Model.RemovedReviewCount > 0) { <small class="muted">@Model.RemovedReviewCount removed by a moderator</small> }</div>
+    <div class="kpi" data-stat="watchlist"><b>@Model.WatchlistCount</b><span>Titles on your watchlist</span></div>
+    <div class="kpi" data-stat="watched"><b>@Model.WatchedCount</b><span>Watched</span></div>
+  </div>
+
+  <section class="panel-section" aria-labelledby="pr-ratings-h">
+    <h2 id="pr-ratings-h">My ratings</h2>
+    @if (Model.Ratings.Count == 0)
+    {
+      <div class="empty-results"><h3>You have not rated any titles yet</h3><p>Open a movie or TV series and give it 0.5 to 5 stars.</p>
+        <a class="btn btn-primary" asp-controller="Browse" asp-action="Index" style="margin-top:14px">Browse titles</a></div>
+    }
+    else
+    {
+      <ol class="profile-list">
+        @foreach (var r in Model.Ratings)
+        {
+          <li><a class="p-title" href="@r.Url">@r.Title</a>
+            <span class="small muted">@r.MediaType.Label() · ★ @Stars(r.Stars) of 5 · rated @Day(r.UpdatedUtc)</span></li>
+        }
+      </ol>
+      @if (Model.RatingCount > Model.Ratings.Count) { <p class="small muted">Showing your latest @Model.Ratings.Count of @Model.RatingCount ratings.</p> }
+    }
+  </section>
+
+  <section class="panel-section" aria-labelledby="pr-reviews-h">
+    <h2 id="pr-reviews-h">My reviews</h2>
+    @if (Model.Reviews.Count == 0)
+    {
+      <div class="empty-results"><h3>You have not written any reviews yet</h3><p>Share what you thought about a title on its page.</p>
+        <a class="btn btn-primary" asp-controller="Browse" asp-action="Index" style="margin-top:14px">Find something to review</a></div>
+    }
+    else
+    {
+      <ol class="profile-list">
+        @foreach (var r in Model.Reviews)
+        {
+          <li><a class="p-title" href="@r.Url">@r.Title</a>
+            <span class="small muted">@r.MediaType.Label() · written @Day(r.CreatedUtc)</span>
+            <p class="p-text">@r.Excerpt</p>
+            @if (r.Removed) { <p class="small muted">Removed by a moderator, so other members cannot see it.@(string.IsNullOrWhiteSpace(r.RemovedReason) ? "" : " Reason: " + r.RemovedReason)</p> }
+          </li>
+        }
+      </ol>
+      @if (Model.ReviewCount > Model.Reviews.Count) { <p class="small muted">Showing your latest @Model.Reviews.Count of @Model.ReviewCount reviews.</p> }
+    }
+  </section>
+
+  <section class="panel-section" aria-labelledby="pr-watch-h">
+    <h2 id="pr-watch-h">My watchlist</h2>
+    @if (Model.Watchlist.Count == 0)
+    {
+      <div class="empty-results"><h3>Your watchlist is empty</h3><p>Press “Add to watchlist” on any title to save it here.</p>
+        <a class="btn btn-primary" asp-controller="Browse" asp-action="Index" style="margin-top:14px">Browse titles</a></div>
+    }
+    else
+    {
+      <ul class="chip-row" aria-label="Watchlist status" style="list-style:none;padding:0;margin:12px 0 0">
+        <li><span class="chip" data-status="planned"><b>@Model.PlannedCount</b> Planned</span></li>
+        <li><span class="chip" data-status="watching"><b>@Model.WatchingCount</b> Watching</span></li>
+        <li><span class="chip" data-status="watched"><b>@Model.WatchedCount</b> Watched</span></li>
+      </ul>
+      <ol class="profile-list">
+        @foreach (var w in Model.Watchlist)
+        {
+          <li><a class="p-title" href="@w.Url">@w.Title</a>
+            <span class="small muted">@w.MediaType.Label()@(w.Year is { } y ? " · " + y : "") · @StatusLabel(w.Status) · added @Day(w.AddedUtc)</span></li>
+        }
+      </ol>
+      <div class="row-actions"><a class="btn" asp-controller="Watchlist" asp-action="Index">Open my watchlist</a></div>
+    }
+  </section>
+</div>

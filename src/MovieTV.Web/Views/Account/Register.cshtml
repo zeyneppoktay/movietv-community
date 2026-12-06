@@ -1,0 +1,50 @@
+@using System.Text.Json
+@using MovieTV.Web.Models.ViewModels
+@model RegisterViewModel
+@{
+    ViewData["Page"] = "register";
+    // This site validates with its own script (auth-forms.js), not jQuery unobtrusive validation, so the tag helpers' data-val-* attributes
+    // would only repeat every message inside the markup. Each message appears once on the page: in its own error line.
+    ViewContext.ClientValidationEnabled = false;
+    // A hint is shown only while its field has no error, so one rule is never explained twice. aria-describedby follows what is visible.
+    bool Bad(string key) => ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0;
+    string Describe(string id, string key, bool hasHint) => hasHint && !Bad(key) ? $"{id}-hint" : $"{id}-err";
+    string Invalid(string key) => Bad(key) ? "true" : "false";
+}
+@section Head { <link rel="stylesheet" href="~/css/auth-forms.css" asp-append-version="true"> }
+<div class="container"><div class="auth-wrap">
+  <div class="auth-card">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+      <div id="already">
+        <h2>You are logged in</h2>
+        <p class="muted" style="margin-top:8px">Signed in as <b>@User.Identity.Name</b>.</p>
+        <div class="dlg-actions"><a class="btn btn-primary" asp-controller="Home" asp-action="Index">Go to Home</a>
+          <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline"><button class="btn" type="submit">Log out</button></form></div>
+      </div>
+    }
+    else
+    {
+      <div id="auth-form-wrap">
+        <h1>Create an account</h1><p class="muted">Join to rate, review and keep a watchlist.</p>
+        <form id="register-form" asp-action="Register" method="post" novalidate>
+          <input type="hidden" asp-for="ReturnUrl">
+          <div class="form-error" id="form-error" role="alert" @(ViewData.ModelState[string.Empty]?.Errors.Count > 0 ? "" : "hidden")>@Html.ValidationSummary(true, "", new { @class = "" })</div>
+          <div class="field"><label for="r-name">Display name</label><input class="input" id="r-name" asp-for="Name" type="text" autocomplete="name" aria-describedby="@Describe("r-name", "Name", false)" aria-invalid="@Invalid("Name")" maxlength="40"><span class="field-error" id="r-name-err" aria-live="polite" asp-validation-for="Name"></span></div>
+          <div class="field"><label for="r-user">Username</label><input class="input" id="r-user" asp-for="Username" type="text" autocomplete="username" aria-describedby="@Describe("r-user", "Username", true)" aria-invalid="@Invalid("Username")" maxlength="20"><span class="hint" id="r-user-hint" hidden="@Bad("Username")">3-20 letters, numbers or underscores.</span><span class="field-error" id="r-user-err" aria-live="polite" asp-validation-for="Username"></span></div>
+          <div class="field"><label for="r-email">E-mail</label><input class="input" id="r-email" asp-for="Email" type="email" autocomplete="email" aria-describedby="@Describe("r-email", "Email", false)" aria-invalid="@Invalid("Email")" maxlength="80"><span class="field-error" id="r-email-err" aria-live="polite" asp-validation-for="Email"></span></div>
+          <div class="field"><label for="r-pass">Password</label><input class="input" id="r-pass" asp-for="Password" type="password" autocomplete="new-password" aria-describedby="@Describe("r-pass", "Password", true)" aria-invalid="@Invalid("Password")" maxlength="64" value=""><span class="hint" id="r-pass-hint" hidden="@Bad("Password")">At least 8 characters, with a letter and a number.</span><span class="field-error" id="r-pass-err" aria-live="polite" asp-validation-for="Password"></span></div>
+          <div class="field"><label for="r-conf">Repeat password</label><input class="input" id="r-conf" asp-for="Confirm" type="password" autocomplete="new-password" aria-describedby="@Describe("r-conf", "Confirm", false)" aria-invalid="@Invalid("Confirm")" maxlength="64" value=""><span class="field-error" id="r-conf-err" aria-live="polite" asp-validation-for="Confirm"></span></div>
+          <div class="field"><label class="check" for="r-terms"><input id="r-terms" name="Terms" type="checkbox" value="true" @(Model.Terms ? "checked" : "") aria-describedby="@Describe("r-terms", "Terms", false)" aria-invalid="@Invalid("Terms")"><span>I understand this is a personal project: sample community content is fictional, and each AI answer is labelled with its source.</span></label><span class="field-error" id="r-terms-err" aria-live="polite" asp-validation-for="Terms"></span></div>
+          <button class="btn btn-primary" type="submit">Create account</button>
+        </form>
+        <p class="switch-link">Already a member? <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a></p>
+      </div>
+    }
+  </div>
+  <aside class="auth-side"><h2>What you get</h2><ul><li>Rate movies and TV series and write reviews</li><li>A watchlist saved to your account</li><li>AI discovery, recommendations and comparisons</li></ul><p class="fact-note" style="margin-top:16px">Your password is hashed by ASP.NET Core Identity and never stored in plain text.</p></aside>
+</div></div>
+@section Scripts {
+  <script src="~/js/auth-messages.js"></script>   @* the server's message set, served by AccountController.AuthMessagesScript (never a static copy) *@
+  <script src="~/js/auth-forms.js" asp-append-version="true"></script>
+}

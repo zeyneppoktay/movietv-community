@@ -1,0 +1,49 @@
+@model BrowseViewModel
+@{ ViewData["Page"] = "browse"; }
+<div class="container">
+  <div class="page-head"><h1>Browse movies and TV series</h1><p class="lead">Search the catalog and narrow it down by type, genre, release period and rating.</p></div>
+
+  <form class="filters" id="filters" asp-controller="Browse" asp-action="Index" method="get" aria-label="Search and filter titles">
+    <div class="field f-search"><label for="f-q">Search</label><input class="input" id="f-q" name="q" type="search" placeholder="Search by title" maxlength="80" autocomplete="off"></div>
+    <div class="field"><label for="f-type">Type</label><select class="input" id="f-type" name="type"><option value="">Films and series</option><option value="movie">Films</option><option value="tv">TV series</option></select></div>
+    <div class="field"><label for="f-genre">Genre</label>
+      <select class="input" id="f-genre" name="genre"><option value="">All genres</option>@foreach (var g in Model.Genres) { <option value="@g">@g</option> }</select></div>
+    <div class="field"><label for="f-year">Release period</label>
+      <select class="input" id="f-year" name="year"><option value="">Any year</option><option value="2020s">2020s</option><option value="2010s">2010s</option><option value="2000s">2000s</option><option value="1990s">1990s</option><option value="pre1990">Before 1990</option></select></div>
+    <div class="field"><label for="f-rating">Minimum rating</label>
+      <select class="input" id="f-rating" name="rating"><option value="">Any rating</option><option value="6">★ 6 and up</option><option value="7">★ 7 and up</option><option value="7.5">★ 7.5 and up</option><option value="8">★ 8 and up</option></select></div>
+    <div class="field"><label for="f-sort">Sort by</label>
+      <select class="input" id="f-sort" name="sort"><option value="relevance">Best match</option><option value="popular">Most popular</option><option value="top">Highest rated</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="az">Title A to Z</option></select></div>
+    <div class="f-actions"><button class="btn btn-primary" type="submit">Search</button><span class="small muted">Ratings are TMDB user scores out of 10. “Title A to Z” orders the current page.</span></div>
+  </form>
+
+  <noscript><p class="note" style="margin-top:14px">Browsing needs JavaScript to load titles from the catalog.</p></noscript>
+
+  <p class="source-note@(Model.IsSampleMode ? " is-sample" : "")" id="source-note" role="status" @(Model.IsSampleMode ? "" : "hidden")>@(Model.IsSampleMode ? "Sample data: no TMDB access token is configured, so only 11 sample titles are shown. Add a token to browse the real TMDB catalog." : "")</p>
+
+  <div id="results" aria-busy="true">
+    <div class="results-bar">
+      <h2 class="sr-only">Results</h2>
+      <p id="result-count" role="status" aria-live="polite">Loading…</p>
+      <div class="active-filters" id="active-filters"></div>
+      <button class="btn btn-sm btn-ghost" type="button" id="f-reset" hidden>Clear all filters</button>
+    </div>
+    <div class="pgrid" id="grid"></div>
+
+    <div class="empty-results" id="no-results" hidden>
+      <h3>No titles match your search</h3>
+      <p>Try a different word, or remove some filters.</p>
+      <button class="btn btn-primary" type="button" id="no-results-reset" style="margin-top:14px">Clear all filters</button>
+    </div>
+    <div class="empty-results error-state" id="browse-error" role="alert" hidden>
+      <h3>We couldn't load the catalog</h3>
+      <p id="browse-error-text">Please try again in a moment.</p>
+      <button class="btn btn-primary" type="button" id="browse-retry" style="margin-top:14px">Try again</button>
+    </div>
+    <nav class="pager" id="pager" aria-label="Result pages" hidden></nav>
+  </div>
+</div>
+@section Scripts {
+  <script src="~/js/catalog.js" asp-append-version="true"></script>
+  <script src="~/js/browse.js" asp-append-version="true"></script>
+}

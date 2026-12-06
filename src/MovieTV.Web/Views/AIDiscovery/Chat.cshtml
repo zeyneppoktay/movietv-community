@@ -1,0 +1,79 @@
+@model AiPageViewModel
+@{
+    ViewData["Page"] = "ai-discovery";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var examples = new[]
+    {
+        "Something funny to watch tonight",
+        "A tense sci-fi series",
+        "Suggest a hopeful drama, no horror",
+        "I want a cozy romantic movie",
+    };
+}
+<div class="container stack" style="--gap:28px">
+  <partial name="_AiNav" model='"chat"' />
+
+  @if (Model.IsSampleMode)
+  {
+    <p class="source-note is-sample" role="status">Sample data: no TMDB access token is configured, so suggestions are chosen from only 11 sample titles. Add a token to search the real TMDB catalog.</p>
+  }
+  @if (Model.IsMock)
+  {
+    <p class="note sim"><b>@(Model.ProviderLabel).</b> This chat is rule-based, not a language model. It looks for a few keywords (such as “funny”, “sci-fi” or “no horror”) and suggests real TMDB titles in matching genres. It does not understand full sentences, and it does not remember earlier messages. Titles, posters and ratings come from TMDB.</p>
+  }
+  else
+  {
+    <p class="note sim"><b>@(Model.ProviderLabel).</b> The assistant only suggests real TMDB titles. Titles, posters and ratings come from TMDB.</p>
+  }
+
+  <section class="hero aic-hero">
+    <p class="eyebrow">AI chat</p>
+    <h1>Ask about movies and TV.</h1>
+    <p class="lead">Ask in your own words. Every title suggested is a <em>real</em> catalog title, with a button to add it to your watchlist.</p>
+  </section>
+
+  <section class="aic" id="aic" data-user="@(signedIn ? User.Identity!.Name : "")" aria-labelledby="aic-h">
+    <div class="row between aic-head">
+      <h2 id="aic-h" class="section-title">Conversation</h2>
+      <div class="row" style="gap:10px">
+        <span class="ai-provider" id="aic-provider"></span>
+        <button type="button" class="btn btn-sm" id="aic-clear" hidden>Clear conversation</button>
+      </div>
+    </div>
+    <p class="source-note" id="aic-catalog-note" role="status" hidden></p>
+
+    <div class="aic-log" id="aic-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation with the AI assistant" tabindex="0">
+      <div class="aic-welcome" id="aic-welcome">
+        <p><b>Hi! What would you like to watch?</b></p>
+        <p class="small muted">Try one of these, or type your own question.@(signedIn ? "" : " You will be asked to log in before you send a message.")</p>
+        <div class="aic-examples" id="aic-examples" role="group" aria-label="Example questions">
+          @foreach (var e in examples) { <button type="button" class="chip" data-text="@e">@e</button> }
+        </div>
+      </div>
+    </div>
+
+    <div class="aic-typing" id="aic-typing" role="status" hidden><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>The assistant is typing…</span></div>
+
+    <div class="empty-results error-state aic-error" id="aic-error" role="alert" hidden>
+      <h3>We couldn't get an answer</h3>
+      <p id="aic-error-text">Please try again in a moment.</p>
+      <button class="btn btn-primary" type="button" id="aic-retry" style="margin-top:14px">Try again</button>
+    </div>
+
+    <form id="aic-form" class="prompt-card aic-form" novalidate>
+      <label for="aic-input" class="sr-only">Your message</label>
+      <textarea id="aic-input" maxlength="1000" rows="2" aria-describedby="aic-input-error aic-count" placeholder="e.g. “Suggest a funny series for tonight”"></textarea>
+      <div class="row between" style="margin-top:6px"><span id="aic-input-error" class="err" role="alert"></span><span id="aic-count" class="small faint">0 / 1000</span></div>
+      <div class="row between" style="margin-top:12px">
+        <span class="small faint">Enter sends, Shift + Enter adds a new line@(signedIn ? "" : ". You will be asked to log in first.")</span>
+        <button type="submit" class="btn btn-primary btn-lg" id="aic-send">Send</button>
+      </div>
+    </form>
+  </section>
+  <noscript><p class="note">AI Chat needs JavaScript to load titles from the catalog.</p></noscript>
+</div>
+@section Scripts {
+  <script src="~/js/catalog.js" asp-append-version="true"></script>
+  <script src="~/js/ai-common.js" asp-append-version="true"></script>
+  <script src="~/js/ai-chat.js" asp-append-version="true"></script>
+}

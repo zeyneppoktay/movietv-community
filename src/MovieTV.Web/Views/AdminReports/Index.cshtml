@@ -1,0 +1,17 @@
+@section Head { <link rel="stylesheet" href="~/css/messages.css" asp-append-version="true"> }
+<div class="container msg" id="mr-root">
+  <div class="page-head">
+    <h1>Message reports</h1>
+    <p class="lead">Members can report one message they received. You see only that message and the reason: never the rest of the conversation.</p>
+  </div>
+  <noscript><p class="form-error" role="alert">JavaScript is required to review reports.</p></noscript>
+  <div class="feed-filter" id="mr-filter" role="group" aria-label="Filter reports"></div>
+  <p id="mr-count" role="status" aria-live="polite">Loading…</p>
+  <div id="mr-region" aria-busy="true">
+    <ol class="mr-list" id="mr-list"></ol>
+    <div class="empty-results" id="mr-empty" hidden><h3>No reports here</h3><p>There is nothing to show for this filter.</p></div>
+    <div class="empty-results error-state" id="mr-error" role="alert" hidden><h3>We couldn't load the reports</h3><p id="mr-error-text">Please try again.</p><button class="btn btn-primary" type="button" id="mr-retry" style="margin-top:14px">Try again</button></div>
+    <nav class="pager" id="mr-pager" aria-label="Report pages" hidden></nav>
+  </div>
+</div>
+@section Scripts { <script src="~/js/admin-message-reports.js" asp-append-version="true"></script> }

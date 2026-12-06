@@ -1,0 +1,45 @@
+﻿@{
+    ViewData["Title"] = "Home";
+    ViewData["Page"] = "home";
+    var genres = new[] { "Drama", "Comedy", "Sci-Fi", "Thriller", "Animation", "Crime", "Romance", "Horror" };
+}
+<div class="container">
+  <section class="home-hero" aria-labelledby="hero-h">
+    <p class="eyebrow">Movie/TV Community</p>
+    <h1 id="hero-h">Discover it. Rate it. Review it.</h1>
+    <p class="lead">Search real movies and TV series, keep a watchlist, share ratings and reviews, and let the AI discovery assistant suggest what to watch next.</p>
+    <form class="hero-search" role="search" asp-controller="Browse" asp-action="Index" method="get">
+      <label class="sr-only" for="hero-q">Search movies and TV shows</label>
+      <input class="input" id="hero-q" name="q" type="search" placeholder="Search by title" maxlength="80" autocomplete="off">
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    <p class="small muted" style="margin-top:16px" id="genre-label">Browse by genre</p>
+    <ul class="chip-row" aria-labelledby="genre-label" style="list-style:none;padding:0;margin:8px 0 0">
+      @foreach (var g in genres)
+      {
+        <li><a class="chip" asp-controller="Browse" asp-action="Index" asp-route-genre="@g">@g</a></li>
+      }
+    </ul>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+      <div class="hero-cta">
+        <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Create a free account</a>
+        <a class="btn" asp-controller="Account" asp-action="Login">Log in</a>
+        <a class="btn btn-ghost" asp-controller="Browse" asp-action="Index">Keep browsing as a visitor</a>
+      </div>
+    }
+  </section>
+
+  <section class="section" aria-labelledby="rail-movie" data-rail="movie">
+    <div class="section-head"><div><h2 id="rail-movie">Popular films</h2><p class="rail-status" hidden></p></div><a class="more" asp-controller="Browse" asp-action="Index" asp-route-type="movie">See all films</a></div>
+    <div class="pgrid"></div>
+  </section>
+  <section class="section" aria-labelledby="rail-tv" data-rail="tv">
+    <div class="section-head"><div><h2 id="rail-tv">Popular TV series</h2><p class="rail-status" hidden></p></div><a class="more" asp-controller="Browse" asp-action="Index" asp-route-type="tv">See all series</a></div>
+    <div class="pgrid"></div>
+  </section>
+</div>
+@section Scripts {
+  <script src="~/js/catalog.js" asp-append-version="true"></script>
+  <script src="~/js/home.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,111 @@
+@model PublicProfilePageViewModel
+@using System.Globalization
+@{
+    var p = Model.Profile;
+    var inv = CultureInfo.InvariantCulture;
+    string Day(DateTime d) => d.ToString("d MMM yyyy", inv);
+    var initials = string.Concat(p.DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpperInvariant(s[0])));
+    if (initials.Length == 0) initials = "?";
+    var character = MovieTV.Web.Services.Social.FictionalFollow.Allows(p.IsSample, p.UserName);
+    var canFollow = !p.IsSelf && (!p.IsSample || character);
+}
+@section Head { <link rel="stylesheet" href="~/css/public-profile.css" asp-append-version="true"> }
+<div class="container pp" id="public-profile" data-username="@p.UserName" data-following="@(p.ViewerIsFollowing ? "1" : "0")">
+  <div class="page-head profile-head">
+    <span class="avatar lg" style="background:linear-gradient(135deg,hsl(265 42% 38%),hsl(305 38% 24%))" aria-hidden="true">@initials</span>
+    <div class="pp-id">
+      <h1 id="pp-name">@p.DisplayName</h1>
+      <p class="lead" id="pp-username">@("@" + p.UserName)</p>
+      <ul class="chip-row pp-chips" aria-label="Profile">
+        @if (p.IsSample) { <li><span class="tag-sample" id="pp-sample-tag" title="Fictional sample member">Sample / Fictional</span></li> }
+        else { <li><span class="chip">Member</span></li> }
+        @if (p.IsSelf) { <li><span class="chip">This is you</span></li> }
+        <li><span class="chip">Joined @Day(p.JoinedUtc)</span></li>
+      </ul>
+    </div>
+    <div class="pp-actions">
+      @if (canFollow && Model.IsAuthenticated)
+      {
+        <button class="btn btn-primary" type="button" id="follow-btn" aria-pressed="@(p.ViewerIsFollowing ? "true" : "false")">@(p.ViewerIsFollowing ? "Unfollow" : "Follow")</button>
+      }
+      else if (canFollow)
+      {
+        <a class="btn btn-primary" id="signin-to-follow" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@("/u/" + p.UserName)">Sign in to follow</a>
+      }
+      @if (p.IsSelf)
+      {
+        <a class="btn" asp-controller="Profile" asp-action="Settings">Edit profile and privacy</a>
+      }
+      @if (!p.IsSelf && !p.IsSample)
+      {
+        <partial name="~/Views/Messages/_ProfileMessageActions.cshtml" model="new MovieTV.Web.Models.Messaging.ProfileMessageActionsModel(p.UserName, p.IsSelf, Model.IsAuthenticated)" />
+      }
+    </div>
+  </div>
+  <p class="small muted pp-msg" id="follow-msg" role="status" aria-live="polite" hidden></p>
+  @if (character)
+  {
+    <p class="small muted" id="pp-sample-note">This is a fictional character made up for the project demo, not a real person. You can follow this character; it cannot be messaged.</p>
+  }
+  else if (p.IsSample)
+  {
+    <p class="small muted" id="pp-sample-note">This is a fictional sample member created for the project demo. It is not a real person and cannot be followed.</p>
+  }
+  else if (p.IsSelf)
+  {
+    <p class="small muted">You are viewing your own profile as others would see it. Change who can see it in your settings.</p>
+  }
+
+  <div class="kpis pp-kpis" role="group" aria-label="Community">
+    <a class="kpi" id="pp-followers-link" href="/u/@p.UserName/followers"><b id="pp-followers-count">@p.FollowerCount</b><span>Followers</span></a>
+    <a class="kpi" id="pp-following-link" href="/u/@p.UserName/following"><b id="pp-following-count">@p.FollowingCount</b><span>Following</span></a>
+  </div>
+
+  <section class="panel-section" aria-labelledby="pp-about-h">
+    <h2 id="pp-about-h">About</h2>
+    @if (string.IsNullOrWhiteSpace(p.Bio)) { <p class="muted" id="pp-bio-empty">No bio yet.</p> }
+    else { <p class="pp-bio" id="pp-bio">@p.Bio</p> }
+    @if (p.FavoriteGenres.Count > 0 || !p.IsSample) { <h3 class="pp-sub">Favourite genres</h3> }
+    @if (p.FavoriteGenres.Count == 0) { if (!p.IsSample) { <p class="muted small" id="pp-genres-empty">No favourite genres chosen.</p> } }
+    else
+    {
+      <ul class="chip-row" id="pp-genres" style="list-style:none;padding:0;margin:8px 0 0">
+        @foreach (var g in p.FavoriteGenres) { <li><span class="chip">@g</span></li> }
+      </ul>
+    }
+  </section>
+
+  @if (Model.SampleRatings.Count > 0)
+  {
+    <section class="panel-section" aria-labelledby="pp-ratings-h">
+      <h2 id="pp-ratings-h">Rated titles <span class="tag-sample">Sample</span></h2>
+      <p class="small muted">Made-up star ratings for the project demo, not a real person's opinions.</p>
+      <ol class="profile-list" id="pp-sample-ratings">
+        @foreach (var r in Model.SampleRatings)
+        {
+          <li><a class="p-title" href="@r.Url">@r.Title</a> <span class="small muted">@r.TypeLabel · @r.Stars.ToString("0.0", inv) ★ (sample)</span></li>
+        }
+      </ol>
+    </section>
+  }
+
+  @if (Model.Reviews.Count > 0 || !p.IsSample)
+  {
+  <section class="panel-section" aria-labelledby="pp-reviews-h">
+    <h2 id="pp-reviews-h">Recent reviews</h2>
+    @if (Model.Reviews.Count == 0) { <p class="muted" id="pp-reviews-empty">No reviews to show.</p> }
+    else
+    {
+      <ol class="profile-list" id="pp-reviews">
+        @foreach (var r in Model.Reviews)
+        {
+          <li><a class="p-title" href="@r.Url">@r.Title</a>
+            <span class="small muted">@r.TypeLabel · written @Day(r.CreatedUtc)</span>
+            <p class="p-text">@r.Excerpt</p></li>
+        }
+      </ol>
+    }
+  </section>
+  }
+</div>
+@section Scripts { <script src="~/js/public-profile.js" asp-append-version="true"></script> }

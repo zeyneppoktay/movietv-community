@@ -1,0 +1,37 @@
+@{ ViewData["Page"] = "watchlist"; }
+<div class="container">
+  <div class="page-head"><h1>My watchlist</h1><p class="lead">Movies and TV series you saved to watch later. Track what you plan to watch, are watching, or have completed.</p></div>
+
+  <div id="wl-tools" hidden>
+    <div class="feed-filter" id="wl-filter" role="group" aria-label="Filter by status"></div>
+    <div class="tool-row">
+      <p id="wl-count" role="status" aria-live="polite">Loading…</p>
+      <div class="field" style="min-width:200px"><label for="wl-sort">Sort by</label>
+        <select class="input" id="wl-sort"><option value="added">Recently added</option><option value="az">Title A to Z</option><option value="newest">Newest release</option></select></div>
+    </div>
+  </div>
+
+  <div id="wl-region" aria-busy="true">
+    <h2 class="sr-only">Saved titles</h2>
+    <div class="pgrid" id="wl-grid"></div>
+    <div class="empty-results" id="wl-empty" hidden>
+      <h3>Your watchlist is empty</h3>
+      <p>Browse movies and TV series and press “Add to watchlist” to save them here.</p>
+      <a class="btn btn-primary" asp-controller="Browse" asp-action="Index" style="margin-top:14px">Browse titles</a>
+    </div>
+    <div class="empty-results" id="wl-filter-empty" hidden>
+      <h3>Nothing with this status yet</h3>
+      <p>Change a title's status, or pick another filter.</p>
+      <button class="btn btn-primary" type="button" id="wl-show-all" style="margin-top:14px">Show all titles</button>
+    </div>
+    <div class="empty-results error-state" id="wl-error" role="alert" hidden>
+      <h3>We couldn't load your watchlist</h3>
+      <p id="wl-error-text">Please try again in a moment.</p>
+      <button class="btn btn-primary" type="button" id="wl-retry" style="margin-top:14px">Try again</button>
+    </div>
+  </div>
+</div>
+@section Scripts {
+  <script src="~/js/catalog.js" asp-append-version="true"></script>
+  <script src="~/js/watchlist-page.js" asp-append-version="true"></script>
+}

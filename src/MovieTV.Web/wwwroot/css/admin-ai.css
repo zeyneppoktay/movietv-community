@@ -1,0 +1,52 @@
+/* AI Cost Optimization (admin). Uses the site's colour tokens so it follows the light and dark themes. */
+#ai-admin .aa-h { margin: 28px 0 8px; font-size: 1.25rem; }
+#ai-admin .aa-h3 { margin: 16px 0 6px; font-size: 1rem; color: var(--muted); }
+#ai-admin .aa-note { padding: 12px 14px; border: 1px solid var(--line-soft); border-left: 4px solid var(--accent, #2fa4a0); border-radius: 10px; background: var(--surface-2); font-size: .92rem; line-height: 1.5; }
+#ai-admin .aa-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+#ai-admin .aa-toolbar select { min-height: 40px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+
+#ai-admin .aa-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+#ai-admin .aa-tile { padding: 14px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface-2); min-width: 0; }
+#ai-admin .aa-tile-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+#ai-admin .aa-tile-value { margin: 4px 0; font-size: 1.35rem; font-weight: 700; overflow-wrap: anywhere; }
+#ai-admin .aa-tile-sub { font-size: .8rem; color: var(--muted); }
+
+#ai-admin .aa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 14px; margin-bottom: 8px; }
+#ai-admin .aa-grid.is-compact { grid-template-columns: 1fr; gap: 8px; }
+#ai-admin .aa-group { margin-top: 22px; color: var(--text); }
+#ai-admin .aa-compact { padding: 10px 14px; }
+#ai-admin .aa-compact summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#ai-admin .aa-compact[open] summary { margin-bottom: 8px; }
+#ai-admin .aa-card { padding: 16px; border: 1px solid var(--line-soft); border-radius: 14px; background: var(--surface-2); min-width: 0; }
+#ai-admin .aa-card.is-idle { opacity: .88; }
+#ai-admin .aa-card-head h3 { margin: 0 0 8px; font-size: 1.05rem; overflow-wrap: anywhere; }
+#ai-admin .aa-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+#ai-admin .aa-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); font-size: .74rem; white-space: nowrap; }
+#ai-admin .aa-badge.is-ok { border-color: #3a9b6a; color: #2f8a5c; }
+#ai-admin .aa-badge.is-warn { border-color: #c79a2b; color: #9a7416; }
+#ai-admin .aa-badge.is-bad { border-color: #cf5c5c; color: #b84444; }
+:root[data-theme="dark"] #ai-admin .aa-badge.is-ok { color: #6fd29c; }
+:root[data-theme="dark"] #ai-admin .aa-badge.is-warn { color: #e3be5c; }
+:root[data-theme="dark"] #ai-admin .aa-badge.is-bad { color: #ee8a8a; }
+#ai-admin .aa-blocked { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: rgba(224, 96, 96, .1); font-size: .85rem; }
+#ai-admin .aa-elig { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+#ai-admin .aa-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0; font-size: .86rem; }
+#ai-admin .aa-facts dt { color: var(--muted); }
+#ai-admin .aa-facts dd { margin: 0; overflow-wrap: anywhere; }
+#ai-admin .aa-controls { display: grid; gap: 6px; margin-top: 12px; }
+#ai-admin .aa-controls input { min-height: 40px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); width: 100%; box-sizing: border-box; }
+#ai-admin .aa-controls input:disabled, #ai-admin .aa-controls button:disabled { opacity: .5; cursor: not-allowed; }
+
+#ai-admin .aa-scroll { overflow-x: auto; }
+#ai-admin .aa-table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+#ai-admin .aa-table th, #ai-admin .aa-table td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); text-align: left; white-space: nowrap; }
+#ai-admin .aa-table thead th { color: var(--muted); font-weight: 600; }
+#ai-admin .aa-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+#ai-admin .aa-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: .88rem; overflow-wrap: anywhere; }
+#ai-admin .aa-details { margin-top: 28px; }
+#ai-admin .aa-details summary { cursor: pointer; font-weight: 600; }
+
+@media (max-width: 640px) {
+  #ai-admin .aa-facts { grid-template-columns: 1fr; }
+  #ai-admin .aa-facts dt { margin-top: 6px; }
+}

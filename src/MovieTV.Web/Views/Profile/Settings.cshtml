@@ -1,0 +1,51 @@
+@model ProfileSettingsPageViewModel
+@{
+    var s = Model.Settings;
+}
+@section Head { <link rel="stylesheet" href="~/css/public-profile.css" asp-append-version="true"> }
+<div class="container pp">
+  <div class="page-head">
+    <p class="small"><a asp-controller="Profile" asp-action="Index">&larr; Back to My profile</a></p>
+    <h1>Profile settings</h1>
+    <p class="lead">Choose what other members can see. New profiles are private until you make them public.</p>
+  </div>
+
+  <form id="settings-form" class="panel-section pp-form" method="post" action="/Profile/Settings" novalidate data-max-genres="@Model.MaxGenres">
+    <noscript><p class="form-error" role="alert">JavaScript is required to save your settings. Without it, nothing will be saved.</p></noscript>
+    <div class="form-error" id="settings-error" role="alert" hidden></div>
+    <div class="field">
+      <label for="s-name">Display name</label>
+      <input class="input" id="s-name" name="displayName" type="text" maxlength="40" value="@s.DisplayName" autocomplete="name" aria-describedby="s-name-err">
+      <span class="field-error" id="s-name-err" role="alert"></span>
+    </div>
+    <div class="field">
+      <label for="s-bio">Bio</label>
+      <textarea class="input" id="s-bio" name="bio" maxlength="300" rows="4" aria-describedby="s-bio-hint s-bio-err">@s.Bio</textarea>
+      <span class="hint" id="s-bio-hint"><span id="s-bio-count">0</span> / 300 characters</span>
+      <span class="field-error" id="s-bio-err" role="alert"></span>
+    </div>
+    <fieldset class="field pp-genres-field">
+      <legend class="label">Favourite genres (up to @Model.MaxGenres)</legend>
+      <div class="pp-genre-grid" id="s-genres">
+        @foreach (var g in Model.AllGenres)
+        {
+          <label class="check pp-genre"><input type="checkbox" name="favoriteGenres" value="@g" @(s.FavoriteGenres.Contains(g, StringComparer.OrdinalIgnoreCase) ? "checked" : null)><span>@g</span></label>
+        }
+      </div>
+      <span class="field-error" id="s-genres-err" role="alert"></span>
+    </fieldset>
+    <div class="field">
+      <label class="check" for="s-public"><input id="s-public" name="isProfilePublic" type="checkbox" @(s.IsProfilePublic ? "checked" : null)><span><b>Public profile.</b> Other members can open your profile at /u/your-username, and you can appear in follower lists. Off by default.</span></label>
+    </div>
+    <div class="field">
+      <label class="check" for="s-similar"><input id="s-similar" name="showInSimilarity" type="checkbox" aria-describedby="s-similar-err" @(s.ShowInSimilarity ? "checked" : null)><span><b>Show me in similarity matches.</b> Others may see your name and a match score, including in AI Member Recommendations for a mood. Needs a public profile. Off by default.</span></label>
+      <span class="field-error" id="s-similar-err" role="alert"></span>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-primary" type="submit" id="settings-save">Save settings</button>
+      <a class="btn" asp-controller="Profile" asp-action="Index">Cancel</a>
+    </div>
+    <p class="small muted" id="settings-status" role="status" aria-live="polite"></p>
+  </form>
+</div>
+@section Scripts { <script src="~/js/profile-settings.js" asp-append-version="true"></script> }

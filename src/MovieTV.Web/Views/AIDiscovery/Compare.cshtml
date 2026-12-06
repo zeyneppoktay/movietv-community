@@ -1,0 +1,121 @@
+@model AiPageViewModel
+@{
+    ViewData["Page"] = "ai-discovery";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+<div class="container stack" style="--gap:32px">
+  <partial name="_AiNav" model='"compare"' />
+
+  @if (Model.IsSampleMode)
+  {
+    <p class="source-note is-sample" role="status">Sample data: no TMDB access token is configured, so only the 11 sample titles can be searched and compared. Add a token to search the real TMDB catalog.</p>
+  }
+  @if (Model.IsMock)
+  {
+    <p class="note sim"><b>@(Model.ProviderLabel).</b> The analysis is written by fixed rules from the facts shown in the table: it can restate and compare them, but it does not know anything else and it is not a language model. Facts come from TMDB and from this site's own community ratings.</p>
+  }
+  else
+  {
+    <p class="note sim"><b>@(Model.ProviderLabel).</b> The AI only explains the facts shown in the table. Facts come from TMDB and from this site's own community ratings.</p>
+  }
+
+  <section class="hero">
+    <p class="eyebrow">Movie &amp; TV comparison</p>
+    <h1>Put them side by side.<br>See what really differs.</h1>
+    <p class="lead">Pick two or three films, or two or three TV series, and compare what TMDB says about them. Ask a question if you like: the answer only uses the facts in the table.</p>
+
+    <div class="prompt-card cmp-picker" id="cmp-picker">
+      <div class="prompt-tools">
+        <div>
+          <div class="tool-label" id="cmp-type-label">Compare</div>
+          <div class="seg" id="cmp-type-seg" role="group" aria-labelledby="cmp-type-label">
+            <button type="button" data-type="movie" aria-pressed="true">Movies</button>
+            <button type="button" data-type="tv" aria-pressed="false">TV series</button>
+          </div>
+          <p class="small faint cmp-lock" id="cmp-lock" hidden>Films are compared with films and series with series. Remove your selection to switch.</p>
+        </div>
+      </div>
+
+      <div class="cmp-picked">
+        <h2 id="cmp-sel-h" class="tool-label">Your selection <span id="cmp-sel-count">(0 of 3)</span></h2>
+        <p class="muted small" id="cmp-sel-hint">Add at least 2 titles to compare. You can compare up to 3.</p>
+        <ul class="cmp-chips" id="cmp-chips" aria-label="Selected titles"></ul>
+      </div>
+
+      <form id="cmp-search-form" role="search" novalidate>
+        <label for="cmp-q" class="tool-label">Search for a title</label>
+        <div class="cmp-searchbar">
+          <input id="cmp-q" class="input" type="search" autocomplete="off" maxlength="80" placeholder="e.g. Inception, Breaking Bad" aria-describedby="cmp-search-status">
+          <button type="submit" class="btn btn-primary" id="cmp-search-btn">Search</button>
+        </div>
+      </form>
+      <p class="small muted" id="cmp-search-status" role="status" aria-live="polite">Showing popular titles.</p>
+      <ul class="cmp-hits" id="cmp-hits" aria-label="Search results"></ul>
+      <div class="empty-results cmp-hits-empty" id="cmp-hits-empty" hidden>
+        <h3 id="cmp-hits-empty-h">No matching titles</h3>
+        <p id="cmp-hits-empty-text">Try a different spelling.</p>
+      </div>
+      <div class="empty-results error-state cmp-hits-empty" id="cmp-hits-error" role="alert" hidden>
+        <h3>We couldn't search right now</h3>
+        <p id="cmp-hits-error-text">Please try again in a moment.</p>
+        <button class="btn btn-primary" type="button" id="cmp-hits-retry" style="margin-top:12px">Try again</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="cmp-selection" aria-labelledby="cmp-ask-h">
+    <h2 id="cmp-ask-h" class="sr-only">Question and comparison</h2>
+    <div class="cmp-ask">
+      <label for="cmp-question" class="tool-label">Ask a question about them <span class="faint">(optional)</span></label>
+      <textarea id="cmp-question" class="input" rows="2" maxlength="300" aria-describedby="cmp-question-error cmp-question-count" placeholder="e.g. Which one is shorter? Do they share any actors?"></textarea>
+      <div class="row between" style="margin-top:6px"><span id="cmp-question-error" class="err" role="alert"></span><span id="cmp-question-count" class="small faint">0 / 300</span></div>
+    </div>
+
+    <div class="row between" style="margin-top:14px">
+      <span class="small faint" id="cmp-go-hint">@(signedIn ? "Tip: press Ctrl + Enter in the question box to compare." : "You will be asked to log in first.")</span>
+      <button type="button" class="btn btn-primary btn-lg" id="cmp-go">Compare titles</button>
+    </div>
+    <p class="err cmp-go-error" id="cmp-go-error" role="alert"></p>
+  </section>
+
+  <section id="cmp-output" aria-labelledby="cmp-out-h" tabindex="-1" hidden>
+    <div class="ai-results-head">
+      <h2 id="cmp-out-h" class="section-title" tabindex="-1">Comparison</h2>
+      <p class="ai-provider" id="cmp-provider"></p>
+    </div>
+    <p class="source-note" id="cmp-catalog-note" role="status" hidden></p>
+
+    <div id="cmp-region" aria-busy="false">
+      <div id="cmp-loading" class="cmp-loading" hidden aria-hidden="true">
+        <div class="skeleton cmp-sk-head"></div><div class="skeleton cmp-sk-row"></div><div class="skeleton cmp-sk-row"></div><div class="skeleton cmp-sk-row"></div><div class="skeleton cmp-sk-row"></div>
+      </div>
+      <div id="cmp-result" hidden>
+        <p class="cmp-legend small muted" id="cmp-legend">
+          <span class="cmp-rel is-same">✓ Same</span> <span class="cmp-rel is-overlap">≈ Overlap</span> <span class="cmp-rel is-differs">≠ Differs</span> <span class="cmp-rel is-na">– Not available</span>
+          A highlighted value is higher on a metric that can be compared fairly. It is not a verdict.
+        </p>
+        <div class="cmp-table-wrap" id="cmp-table-wrap"></div>
+
+        <section class="cmp-analysis" aria-labelledby="cmp-analysis-h">
+          <h3 id="cmp-analysis-h" class="section-title">AI analysis</h3>
+          <p class="cmp-summary" id="cmp-summary"></p>
+          <div class="prompt-echo cmp-qa" id="cmp-qa" hidden></div>
+          <ul class="cmp-insights" id="cmp-insights" aria-label="Observations"></ul>
+          <p class="note" id="cmp-notice" role="status" hidden></p>
+          <p class="small muted" id="cmp-caveat">No overall winner is declared. TMDB scores (out of 10) come from TMDB's own users and community ratings (out of 5) from members of this site: they are shown separately and never mixed. Missing information is shown as “Not available”, never as zero.</p>
+        </section>
+      </div>
+      <div class="empty-results error-state" id="cmp-error" role="alert" hidden>
+        <h3>We couldn't compare these titles</h3>
+        <p id="cmp-error-text">Please try again in a moment.</p>
+        <button class="btn btn-primary" type="button" id="cmp-retry" style="margin-top:14px">Try again</button>
+      </div>
+    </div>
+  </section>
+  <noscript><p class="note">Comparison needs JavaScript to search the catalog.</p></noscript>
+</div>
+@section Scripts {
+  <script src="~/js/catalog.js" asp-append-version="true"></script>
+  <script src="~/js/ai-common.js" asp-append-version="true"></script>
+  <script src="~/js/ai-compare.js" asp-append-version="true"></script>
+}

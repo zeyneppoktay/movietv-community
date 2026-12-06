@@ -1,0 +1,30 @@
+/* Design tokens — Movie/TV Community · AI Discovery module */
+:root {
+  --bg: #0c0d10;
+  --surface: #14161a;
+  --surface-2: #1a1d22;
+  --surface-3: #23272e;
+  --line: #2a2e36;
+  --line-soft: #202329;
+  --text: #efede8;
+  --muted: #a6a9b1;
+  --faint: #8a8e97;
+  --accent: #e0a340;
+  --accent-soft: rgba(224, 163, 64, 0.14);
+  --accent-ink: #1a1306;
+  --teal: #62c2b0;
+  --teal-soft: rgba(98, 194, 176, 0.14);
+  --danger: #e27d6e;
+  --danger-soft: rgba(226, 125, 110, 0.14);
+
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --gutter: clamp(16px, 4vw, 40px);
+  --maxw: 1240px;
+}

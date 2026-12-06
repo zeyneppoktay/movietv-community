@@ -1,0 +1,10 @@
+@{
+    var code = (int)(ViewData["Code"] ?? 500);
+    ViewData["Page"] = "error";
+}
+<div class="container"><section class="panel-section" style="margin-top:32px">
+  <p class="eyebrow">Error @code</p>
+  <h1>@(code == 404 ? "We couldn't find that page" : code == 403 ? "Access denied" : "Something went wrong")</h1>
+  <p class="muted">@(code == 404 ? "The page or title may have moved or never existed." : "Please try again in a moment.")</p>
+  <p><a class="btn btn-primary" asp-controller="Home" asp-action="Index">Back to Home</a> <a class="btn" asp-controller="Browse" asp-action="Index">Browse titles</a></p>
+</section></div>

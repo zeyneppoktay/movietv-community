@@ -1,0 +1,37 @@
+@model MovieTV.Web.Models.Messaging.NewConversationTarget
+@using MovieTV.Web.Models.Messaging
+@section Head { <link rel="stylesheet" href="~/css/messages.css" asp-append-version="true"> }
+<div class="container msg" id="msg-new" data-user="@Model.UserName" data-max="@MessagingLimits.MaxBodyLength">
+  <p class="small"><a href="/Messages">&larr; All messages</a></p>
+  @if (Model.Status == NewConversationStatus.Ready)
+  {
+    <div class="page-head"><h1>New message</h1><p class="lead">To <b>@Model.DisplayName</b> (@("@" + Model.UserName)). Your first message starts the conversation.</p></div>
+    <noscript><p class="form-error" role="alert">JavaScript is required to send messages.</p></noscript>
+    <form class="msg-composer" id="msg-form" novalidate>
+      <div class="form-error" id="msg-form-error" role="alert" hidden></div>
+      <div class="field">
+        <label for="msg-body">Your message</label>
+        <textarea class="input" id="msg-body" name="body" rows="5" maxlength="@MessagingLimits.MaxBodyLength" aria-describedby="msg-count msg-body-err"></textarea>
+        <span class="hint"><span id="msg-count">0</span> / @MessagingLimits.MaxBodyLength characters</span>
+        <span class="field-error" id="msg-body-err" role="alert"></span>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="submit" id="msg-send">Send message</button></div>
+    </form>
+    <p class="small muted" role="status" aria-live="polite" id="msg-status"></p>
+  }
+  else if (Model.Status == NewConversationStatus.NotEligible)
+  {
+    <div class="page-head"><h1>New message</h1></div>
+    <div class="empty-results" id="msg-not-eligible">
+      <h3>Make your profile public first</h3>
+      <p>To keep messaging between members who chose to be visible, you can start conversations once your own profile is public.</p>
+      <p><a class="btn btn-primary" href="/Profile/Settings">Open profile settings</a></p>
+    </div>
+  }
+  else
+  {
+    <div class="page-head"><h1>New message</h1></div>
+    <div class="empty-results" id="msg-self"><h3>That's you</h3><p>You can't message yourself.</p></div>
+  }
+</div>
+@section Scripts { <script src="~/js/messages.js" asp-append-version="true"></script> }

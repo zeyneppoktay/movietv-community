@@ -1,0 +1,14 @@
+@* The four AI Discovery tabs (original prototype "ai-nav" look). Tabs whose feature is not built yet are shown disabled, never as dead links. *@
+@model string
+@{
+    var tabs = new[] { (Key: "mood", Label: "Mood", Ready: true), (Key: "foryou", Label: "For you", Ready: true), (Key: "compare", Label: "Compare", Ready: true), (Key: "chat", Label: "Chat", Ready: true) };
+    string ActionOf(string key) => key switch { "foryou" => "ForYou", "compare" => "Compare", "chat" => "Chat", _ => "Index" };
+}
+<nav class="subnav ai-nav" aria-label="AI Discovery sections">
+  @foreach (var tab in tabs)
+  {
+    if (!tab.Ready) { <span class="tab-soon" aria-disabled="true">@tab.Label <small>soon</small></span> }
+    else if (tab.Key == Model) { <a asp-controller="AIDiscovery" asp-action="@ActionOf(tab.Key)" aria-current="page">@tab.Label</a> }
+    else { <a asp-controller="AIDiscovery" asp-action="@ActionOf(tab.Key)">@tab.Label</a> }
+  }
+</nav>

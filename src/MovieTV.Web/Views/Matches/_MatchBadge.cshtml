@@ -1,0 +1,16 @@
+@* Match badge for a public profile. Model: the profile's user name. Renders "NN% match", "Not enough data", or nothing when
+   matching does not apply (anonymous viewer, viewer or target not opted in, private, blocked, self, sample-vs-real). Never shows stars. *@
+@model string
+@inject MovieTV.Web.Services.Matching.IMatchingService Matching
+@{
+    var viewerId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var lookup = string.IsNullOrEmpty(viewerId) || string.IsNullOrWhiteSpace(Model)
+        ? null
+        : await Matching.GetMatchWithAsync(viewerId, Model, Context.RequestAborted);
+}
+@if (lookup is { Outcome: MovieTV.Web.Models.Matching.MatchOutcome.Ok, Match: { } m })
+{
+    <span class="match-badge @(m.Percent is null ? "match-badge-none" : "")" id="match-badge" title="@m.Explanation">
+      @(m.Percent is { } p ? p + "% match" : MovieTV.Web.Services.Matching.MatchingService.NotEnoughData)
+    </span>
+}

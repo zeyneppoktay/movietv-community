@@ -1,0 +1,57 @@
+@{ ViewData["Page"] = "feed"; }
+@section Head { <link rel="stylesheet" href="~/css/feed.css" asp-append-version="true"> }
+<div class="container fd" id="feed-page">
+  <div class="page-head">
+    <h1>Friends activity</h1>
+    <p class="lead">What the members you follow have been up to in the last 10 days: ratings, reviews and new follows. Only public profiles appear here.</p>
+  </div>
+
+  <section aria-labelledby="fd-real-h">
+    <h2 id="fd-real-h" class="sr-only">Activity from members you follow</h2>
+    <p class="small muted" id="fd-status" role="status" aria-live="polite">Loading…</p>
+    <ul class="fd-list" id="fd-list" aria-busy="true"></ul>
+    <div class="fd-more" id="fd-more-wrap" hidden><button class="btn" type="button" id="fd-more">Load more</button></div>
+
+    <div class="empty-results" id="fd-empty" hidden>
+      <h3>Follow members to see their activity</h3>
+      <p>When the members you follow rate titles, write reviews or follow someone new, it shows up here.</p>
+      <a class="btn btn-primary" href="/Members" style="margin-top:14px">Find members</a>
+    </div>
+    <div class="empty-results" id="fd-quiet" hidden>
+      <h3>Nothing new in the last 10 days</h3>
+      <p>The members you follow haven't done anything recently. Check back soon.</p>
+    </div>
+    <div class="empty-results error-state" id="fd-error" role="alert" hidden>
+      <h3>We couldn't load the activity</h3>
+      <p id="fd-error-text">Please try again in a moment.</p>
+      <button class="btn btn-primary" type="button" id="fd-retry" style="margin-top:14px">Try again</button>
+    </div>
+  </section>
+
+  <section class="fd-demo" id="fd-characters" aria-labelledby="fd-characters-h" hidden>
+    <h2 id="fd-characters-h">Fictional characters you follow</h2>
+    <p class="small muted"><span class="tag-sample">Sample / Fictional</span> Their latest made-up ratings and reviews. They are not real people.</p>
+    <ul class="fd-list" id="fd-characters-list"></ul>
+  </section>
+
+  <section class="fd-demo" id="fd-samples" aria-labelledby="fd-samples-h" hidden>
+    <h2 id="fd-samples-h">Sample community feed (fictional)</h2>
+    <p class="small muted"><span class="tag-sample">Sample / Demo</span> Invented usernames, ratings, reviews and discoveries that show what an active community looks like. They are not real members or opinions, are never mixed into your feed and count towards nothing.</p>
+    <ul class="fd-list" id="fd-samples-list"></ul>
+  </section>
+
+  <section class="fd-demo" id="fd-showcase" aria-labelledby="fd-showcase-h" hidden>
+    <h2 id="fd-showcase-h">Sample activity (fictional)</h2>
+    <p class="small muted"><span class="tag-sample">Sample / Demo</span> Invented for this demonstration with invented usernames. These are not real accounts or real opinions. It is never mixed into your feed.</p>
+    <ul class="fd-list" id="fd-showcase-list"></ul>
+  </section>
+
+  <section class="fd-demo" id="fd-demo" aria-labelledby="fd-demo-h" hidden>
+    <h2 id="fd-demo-h">Demo community activity (fictional)</h2>
+    <p class="small muted"><span class="tag-sample">Sample / Fictional</span> These are made-up members created for the demo. They are not real people, they are never mixed into your feed, and they can't be liked.</p>
+    <ul class="fd-list" id="fd-demo-list"></ul>
+  </section>
+</div>
+@section Scripts {
+  <script src="~/js/feed.js" asp-append-version="true"></script>
+}

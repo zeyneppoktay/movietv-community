@@ -1,0 +1,151 @@
+@model TitleDetailsViewModel
+@using MovieTV.Web.Data.Entities
+@using MovieTV.Web.Models.Catalog
+@{
+    var t = Model.Title;
+    var slug = t.MediaType.ToSlug();
+    ViewData["Page"] = "title";
+    string Hue(string s) { var h = 0; foreach (var c in s) h = (h * 31 + c) % 360; return h.ToString(); }
+    var hue = int.Parse(Hue(t.Title));
+    DateTime? released = DateTime.TryParse(t.ReleaseDate, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) ? d : null;
+}
+@section Head {
+  @if (Model.BackdropUrl is not null) { <link rel="preload" as="image" href="@Model.BackdropUrl"> }
+}
+<div class="container" data-title-id="@t.TmdbId" data-media-type="@slug">
+  @if (Model.BackdropUrl is not null)
+  {
+    <div class="title-backdrop" style="background-image:linear-gradient(180deg,rgba(14,15,18,.2),var(--bg,#0e0f12)),url('@Model.BackdropUrl')" role="img" aria-label="Backdrop image from @t.Title"></div>
+  }
+  <nav class="crumbs" aria-label="Breadcrumb"><ol>
+    <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+    <li><a asp-controller="Browse" asp-action="Index">Browse</a></li>
+    <li aria-current="page">@t.Title</li>
+  </ol></nav>
+
+  @if (t.IsSample)
+  {
+    <p class="source-note is-sample" role="status">Sample data: no TMDB access token is configured, so this page shows limited sample information (no poster, cast or backdrop).</p>
+  }
+
+  <article class="title-hero">
+    <div class="poster-wrap">
+      <div class="poster" role="img" aria-label="Poster for @t.Title" style="background:linear-gradient(165deg,hsl(@hue 38% 30%),hsl(@((hue + 24) % 360) 36% 11%))">
+        @if (Model.PosterUrl is not null) { <img src="@Model.PosterUrl" alt="Poster of @t.Title" decoding="async"> }
+        else
+        {
+          <svg class="art" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="@(60 + hue % 90)" cy="@(90 + hue % 40)" r="55" fill="hsl(@hue 55% 62%)" opacity=".22"/><circle cx="@(140 - hue % 50)" cy="@(150 + hue % 30)" r="34" fill="hsl(@((hue + 24) % 360) 50% 70%)" opacity=".12"/></svg>
+          <span class="p-year">@t.Year</span><span class="p-type">@(t.MediaType == MediaType.Tv ? "SERIES" : "FILM")</span><span class="p-title">@t.Title</span>
+        }
+      </div>
+    </div>
+    <div class="title-info">
+      <p class="eyebrow">@t.MediaType.Label()</p>
+      <h1>@t.Title</h1>
+      @if (!string.IsNullOrEmpty(t.Tagline)) { <p class="muted"><em>@t.Tagline</em></p> }
+      <p class="title-meta">
+        @if (released is not null) { <span>Released <time datetime="@released.Value.ToString("yyyy-MM-dd")">@released.Value.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</time></span> }
+        @if (t.RuntimeMinutes is { } rt) { <span>@rt min</span> }
+        @if (t.Seasons is { } se) { <span>@se @(se == 1 ? "season" : "seasons")@(t.Episodes is { } ep ? $" · {ep} episodes" : "")</span> }
+        @if (!string.IsNullOrEmpty(t.Status) && t.MediaType == MediaType.Tv) { <span>@t.Status</span> }
+      </p>
+      @if (t.Genres.Count > 0)
+      {
+        <ul class="chip-row" aria-label="Genres" style="list-style:none;padding:0;margin:0">
+          @foreach (var g in t.Genres) { <li><a class="chip" asp-controller="Browse" asp-action="Index" asp-route-genre="@g" asp-route-type="@slug">@g</a></li> }
+        </ul>
+      }
+      @if (!string.IsNullOrWhiteSpace(t.Overview)) { <p class="synopsis">@t.Overview</p> }
+      @if (!string.IsNullOrEmpty(t.CreditLine)) { <p class="muted small">@t.CreditLine</p> }
+
+      <div class="stat-panel" aria-label="Ratings">
+        <div class="stat-block" id="community-stat">
+          <div class="big" id="stat-big" aria-label="@(Model.Community.Average is { } ca ? $"Community rating {ca.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} out of 5" : "No community rating yet")"><span id="stat-avg">@(Model.Community.Average is { } av ? av.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "–")</span><small> / 5</small></div>
+          <div class="stat-text">
+            <b>Community rating</b>
+            <span><b id="stat-count">@Model.Community.Count</b> <span id="stat-count-label">@(Model.Community.Count == 1 ? "member rating" : "member ratings")</span></span>
+            <span class="small muted" id="stat-sample" @(Model.Community.SampleCount > 0 ? "" : "hidden")><span id="stat-sample-n">@Model.Community.SampleCount</span> <span id="stat-sample-label">@(Model.Community.SampleCount == 1 ? "rating" : "ratings")</span> from <span class="tag-sample">Sample</span> members (average <span id="stat-sample-avg">@(Model.Community.SampleAverage is { } sa ? sa.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "")</span>) are shown separately and are not counted above</span>
+            <span class="small muted" id="stat-showcase" hidden></span>
+            <span class="small muted" id="stat-you" role="status">@(User.Identity?.IsAuthenticated != true ? "Log in to rate this title." : Model.MyRating is { } mr ? $"Your rating: ★ {mr.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)}" : "You haven't rated this title yet.")</span>
+          </div>
+        </div>
+        <div class="stat-block" id="tmdb-stat">
+          @if (t.VoteAverage is { } va)
+          {
+            <div class="big" aria-label="TMDB user score @va.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) out of 10"><span id="tmdb-avg">@va.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</span><small> / 10</small></div>
+            <div class="stat-text">
+              <b>TMDB user score</b>
+              <span>@(t.VoteCount is { } vc ? $"{vc:N0} votes" : "from TMDB users")</span>
+              @if (t.IsSample) { <span class="tag-sample">Sample value</span> }
+            </div>
+          }
+          else { <div class="stat-text"><b>TMDB user score</b><span>Not rated on TMDB yet</span></div> }
+        </div>
+      </div>
+      <p class="fact-note">Title information@(t.IsSample ? " (sample)" : "") is provided by @(t.IsSample ? "the bundled sample catalog" : "TMDB"). The community rating comes from this site's members (out of 5) and is separate from the TMDB score (out of 10). Members and reviews labelled Sample are fictional.</p>
+      <div class="title-actions">
+        <button class="btn btn-sm wl-btn" type="button" data-wl data-type="@slug" data-id="@t.TmdbId" data-title="@t.Title" aria-pressed="false"><span class="wl-ico" aria-hidden="true">+</span><span class="wl-label">Add to watchlist</span></button>
+        <label class="sr-only" for="wl-status">Watch status for @t.Title</label>
+        <select class="input wl-status" id="wl-status" data-wl-status data-type="@slug" data-id="@t.TmdbId" hidden>
+          <option value="planned">Plan to watch</option><option value="watching">Watching</option><option value="watched">Completed</option>
+        </select>
+      </div>
+    </div>
+  </article>
+
+  <section class="panel-section" aria-labelledby="rate-h">
+    <h2 id="rate-h">Your rating</h2>
+    <p class="sub">Rate from ½ to 5 stars. Your rating is saved to your account and counts towards the community rating above (it does not change the TMDB score).</p>
+    <fieldset class="rating-input" id="rating-group" data-my-rating="@(Model.MyRating?.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))">
+      <legend class="sr-only">Your rating for @t.Title</legend>
+      <div class="rating-row">
+        <div class="stars">
+          @for (var i = 1; i <= 5; i++)
+          {
+            var half = (i - 0.5).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+            <span class="star">
+              <input type="radio" name="rating" id="rt-@half" value="@half"><label class="l" for="rt-@half"><span class="sr-only">@half stars</span></label>
+              <input type="radio" name="rating" id="rt-@i" value="@i"><label class="r" for="rt-@i"><span class="sr-only">@i @(i == 1 ? "star" : "stars")</span></label>
+            </span>
+          }
+        </div>
+        <span class="rating-status" id="rating-status" role="status">Not rated</span>
+        <button class="btn btn-sm btn-ghost" type="button" id="rating-clear" hidden>Remove my rating</button>
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="panel-section" aria-labelledby="rev-h" id="reviews" data-type="@slug" data-id="@t.TmdbId" data-title="@t.Title">
+    <h2 id="rev-h">Reviews (<span id="review-count">0</span>)</h2>
+    <p class="sub">Reviews from this site's members. Reviews marked <span class="tag-sample">Sample</span> are fictional demo content written for sample members.</p>
+    <ol class="reviews" id="review-list"></ol>
+    <p class="no-reviews" id="no-reviews" hidden>No reviews yet. Be the first to review @t.Title.</p>
+    <div class="empty-results error-state" id="reviews-error" role="alert" hidden><p id="reviews-error-text">Reviews could not be loaded.</p><button class="btn btn-sm" type="button" id="reviews-retry">Try again</button></div>
+    <div class="row-actions"><button class="btn btn-sm" type="button" id="reviews-more" hidden>Show more reviews</button></div>
+    <div id="sample-reviews" hidden>
+      <h3>Sample / Demo ratings and reviews</h3>
+      <p class="small muted"><span class="tag-sample">Sample / Demo</span> Invented for this demonstration. These are not real members or real opinions, and they count towards no rating, match or recommendation.</p>
+      <ol class="reviews" id="sample-list"></ol>
+    </div>
+    <form class="review-form" id="review-form" novalidate>
+      <h3 id="review-heading">Write a review</h3>
+      <p class="small muted" id="review-login-hint" @(User.Identity?.IsAuthenticated == true ? "hidden" : "")>You need to be <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path" style="color:var(--accent);text-decoration:underline">logged in</a> to post a review.</p>
+      <div class="field"><label for="review-text">Your review</label><textarea class="input" id="review-text" name="review" maxlength="1000" aria-describedby="review-chars review-error" placeholder="What did you think? (20-1000 characters)"></textarea><span class="field-error" id="review-error" role="alert"></span></div>
+      <div class="row-actions"><button class="btn btn-primary" type="submit" id="review-submit">Post review</button><button class="btn" type="button" id="review-cancel" hidden>Cancel</button><span class="char-count" id="review-chars">0 / 1000</span></div>
+    </form>
+  </section>
+
+  @if (t.Cast.Count > 0)
+  {
+    <section class="panel-section" aria-labelledby="cast-h">
+      <h2 id="cast-h">Top cast</h2>
+      <ul class="cast-list">
+        @foreach (var c in t.Cast) { <li><b>@c.Name</b>@if (!string.IsNullOrEmpty(c.Character)) { <span class="muted"> as @c.Character</span> }</li> }
+      </ul>
+    </section>
+  }
+</div>
+@section Scripts {
+  <script src="~/js/catalog.js" asp-append-version="true"></script>
+  <script src="~/js/title-community.js" asp-append-version="true"></script>
+}

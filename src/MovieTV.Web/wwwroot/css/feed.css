@@ -1,0 +1,32 @@
+/* Friends activity feed. Uses the existing design tokens; mobile first (360px). */
+.fd { padding-bottom: 40px; }
+.fd-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+.fd-item { display: grid; gap: 6px; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: var(--r-md); min-width: 0; }
+.fd-line { margin: 0; overflow-wrap: anywhere; }
+.fd-line a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); }
+.fd-line a:hover { color: var(--accent); }
+.fd-actor { font-weight: 600; }
+.fd-stars { color: var(--accent); white-space: nowrap; }
+.fd-excerpt { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.fd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.fd-time { font-size: .82rem; color: var(--faint); }
+.fd-like, .fd-follow { min-height: 44px; }
+.fd-like[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.fd-more { margin-top: 14px; text-align: center; }
+.fd-demo { margin-top: 36px; padding-top: 18px; border-top: 1px dashed var(--line); }
+.fd-demo .fd-item { opacity: .9; }
+.fd-note { font-size: .85rem; color: var(--muted); margin: 0; }
+@media (min-width: 768px) {
+  .fd-item { padding: 14px 18px; }
+}
+
+/* Fictional demonstration activity */
+.fd-item.fd-show { display: flex; gap: 14px; align-items: flex-start; }
+.fd-poster { width: 56px; height: 84px; object-fit: cover; border-radius: 6px; flex: none; }
+.fd-body { min-width: 0; flex: 1; }
+
+/* With sample content below, the "nothing of your own yet" boxes stay small so it is visible without scrolling. */
+.fd .empty-results.fd-compact { margin-top: 0; padding: 14px 18px; }
+.fd .empty-results.fd-compact h3 { font-size: 1rem; }
+.fd .empty-results.fd-compact + .empty-results { margin-top: 10px; }
+#fd-samples { margin-top: 20px; }

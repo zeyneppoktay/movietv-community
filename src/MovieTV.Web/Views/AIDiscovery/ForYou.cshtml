@@ -1,0 +1,104 @@
+@using MovieTV.Web.Services.Catalog
+@model AiPageViewModel
+@{
+    ViewData["Page"] = "ai-discovery";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+<div class="container stack" style="--gap:32px">
+  <partial name="_AiNav" model='"foryou"' />
+
+  @if (Model.IsSampleMode)
+  {
+    <p class="source-note is-sample" role="status">Sample data: no TMDB access token is configured, so recommendations are chosen from only 11 sample titles. Add a token to search the real TMDB catalog.</p>
+  }
+  @if (Model.IsMock)
+  {
+    <p class="note sim"><b>@(Model.ProviderLabel).</b> Recommendations come from fixed rules, not a language model: they weigh the genres of titles you rated, watched or saved, how close a title is to your favourites and its TMDB score, and add titles loved by members whose ratings resemble yours. Titles, posters and ratings come from TMDB.</p>
+  }
+  else
+  {
+    <p class="note sim"><b>@(Model.ProviderLabel).</b> The AI only chooses among real TMDB titles and explains why. Titles, posters and ratings come from TMDB.</p>
+  }
+
+  <section class="hero">
+    <p class="eyebrow">Personalized recommendations</p>
+    <h1>Picked for your taste.<br>Not just what's popular.</h1>
+    <p class="lead">We read your own ratings, watch history and favourite genres, add what members with similar ratings loved, and leave out everything you have already seen or saved.</p>
+
+    <form id="fy-form" class="prompt-card" novalidate>
+      <div class="prompt-tools">
+        <div>
+          <div class="tool-label" id="fy-type-label">Show me</div>
+          <div class="seg" id="fy-type-seg" role="group" aria-labelledby="fy-type-label">
+            <button type="button" data-type="both" aria-pressed="true">Movies + TV</button>
+            <button type="button" data-type="movie" aria-pressed="false">Movies</button>
+            <button type="button" data-type="tv" aria-pressed="false">TV series</button>
+          </div>
+        </div>
+      </div>
+      <div class="row between" style="margin-top:20px">
+        <span class="small faint">@(signedIn ? "Your recommendations load automatically. Change the type and press the button to refresh." : "You will be asked to log in first: recommendations are built from your own account.")</span>
+        <button type="submit" class="btn btn-primary btn-lg" id="fy-submit">@(signedIn ? "Refresh recommendations" : "Show my recommendations")</button>
+      </div>
+    </form>
+  </section>
+
+  <details class="prompt-card prefs" id="fy-prefs">
+    <summary>Your genre preferences <span class="small faint" id="fy-prefs-summary"></span></summary>
+    <div class="prefs-body">
+      <p class="small muted">Favourite genres count towards your taste and decide the popular picks shown while you have few ratings. Genres you avoid never appear in your recommendations.</p>
+      <div class="tool-label" id="fy-fav-label">Favourite genres</div>
+      <div class="chip-row" id="fy-fav" role="group" aria-labelledby="fy-fav-label">
+        @foreach (var g in GenreMap.UiGenres) { <button type="button" class="chip" data-genre="@g" aria-pressed="false">@g</button> }
+      </div>
+      <div class="tool-label" id="fy-avoid-label">Genres to avoid</div>
+      <div class="chip-row" id="fy-avoid" role="group" aria-labelledby="fy-avoid-label">
+        @foreach (var g in GenreMap.UiGenres) { <button type="button" class="chip" data-genre="@g" aria-pressed="false">@g</button> }
+      </div>
+      <div class="row between" style="margin-top:16px">
+        <span id="fy-prefs-status" class="small" role="status" aria-live="polite"></span>
+        <button type="button" class="btn btn-primary" id="fy-prefs-save">Save preferences</button>
+      </div>
+    </div>
+  </details>
+
+  <section id="fy-results" aria-labelledby="fy-h" tabindex="-1" hidden>
+    <div class="ai-results-head">
+      <h2 id="fy-h" class="section-title" tabindex="-1">Recommended for you</h2>
+      <p class="ai-provider" id="fy-provider"></p>
+    </div>
+
+    <div id="fy-taste" class="stat-row" aria-label="Your history" hidden></div>
+    <p class="small muted" id="fy-leaning"></p>
+    <p class="small muted" id="fy-collab"></p>
+    <p class="source-note" id="fy-catalog-note" role="status" hidden></p>
+    <p class="note" id="fy-notice" role="status" hidden></p>
+
+    <div id="fy-region" aria-busy="false">
+      <p id="fy-count" class="muted" role="status" aria-live="polite"></p>
+      <div class="pgrid" id="fy-grid"></div>
+      <div class="empty-results" id="fy-empty" hidden>
+        <h3>No recommendations yet</h3>
+        <p id="fy-empty-text">Rate a few titles you loved and we will find more like them.</p>
+        <a class="btn btn-primary" href="/Browse" style="margin-top:14px">Browse titles to rate</a>
+      </div>
+      <div class="empty-results error-state" id="fy-error" role="alert" hidden>
+        <h3>We couldn't get your recommendations</h3>
+        <p id="fy-error-text">Please try again in a moment.</p>
+        <button class="btn btn-primary" type="button" id="fy-retry" style="margin-top:14px">Try again</button>
+      </div>
+    </div>
+
+    <div id="fy-fallback" hidden>
+      <h3 class="section-title" id="fy-fallback-h">Popular picks <span class="chip static">Not personalised</span></h3>
+      <p class="muted" id="fy-fallback-reason"></p>
+      <div class="pgrid" id="fy-fallback-grid"></div>
+    </div>
+  </section>
+  <noscript><p class="note">AI Discovery needs JavaScript to load titles from the catalog.</p></noscript>
+</div>
+@section Scripts {
+  <script src="~/js/catalog.js" asp-append-version="true"></script>
+  <script src="~/js/ai-common.js" asp-append-version="true"></script>
+  <script src="~/js/ai-foryou.js" asp-append-version="true"></script>
+}

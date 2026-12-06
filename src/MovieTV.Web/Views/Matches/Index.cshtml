@@ -1,0 +1,39 @@
+@model bool
+@section Head { <link rel="stylesheet" href="~/css/matches.css" asp-append-version="true"> }
+<div class="container" id="matches-page" data-eligible="@(Model ? "1" : "0")">
+  <div class="page-head">
+    <h1>Taste matches</h1>
+    <p class="lead">Members whose ratings resemble yours. A match needs at least 3 titles you both rated, and only members who opted in are shown. We never show anyone's individual star ratings.</p>
+  </div>
+
+  @if (!Model)
+  {
+    <div class="empty-results" id="mt-optin">
+      <h3>Turn on taste matching to see matches</h3>
+      <p>Matching is off for your account. It needs a public profile and the &ldquo;Show me in similarity matches&rdquo; setting, and it works both ways: others see you only if you opt in.</p>
+      <a class="btn btn-primary" id="mt-settings-link" href="/Profile/Settings" style="margin-top:14px">Open profile settings</a>
+    </div>
+  }
+  else
+  {
+    <section aria-labelledby="mt-real-h">
+      <h2 id="mt-real-h" class="mt-h">Members like you</h2>
+      <p id="mt-status" role="status" aria-live="polite">Loading&hellip;</p>
+      <p class="sr-only" id="mt-follow-status" role="status" aria-live="polite"></p>
+      <ul class="mt-list" id="mt-list"></ul>
+      <nav class="pager" id="mt-pager" aria-label="Pages" hidden>
+        <button class="btn" type="button" id="mt-prev">Previous</button>
+        <span class="pager-info" id="mt-page-info"></span>
+        <button class="btn" type="button" id="mt-next">Next</button>
+      </nav>
+    </section>
+
+    <section aria-labelledby="mt-demo-h" class="mt-demo" id="mt-demo" hidden>
+      <h2 id="mt-demo-h" class="mt-h">Demo community (fictional)</h2>
+      <p class="small muted">These sample members are made-up demo data, not real people. They are never mixed into the list above.</p>
+      <ul class="mt-list" id="mt-demo-list"></ul>
+    </section>
+    <noscript><p class="small muted">Matches load with JavaScript. You can also open the JSON at /api/matches.</p></noscript>
+  }
+</div>
+@section Scripts { @if (Model) { <script src="~/js/matches.js" asp-append-version="true"></script> } }

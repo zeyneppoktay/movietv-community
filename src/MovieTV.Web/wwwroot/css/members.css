@@ -1,0 +1,8 @@
+/* Member directory. Uses the existing design tokens; mobile first (360px), then 768px and 1440px. */
+.mem-search { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 8px; }
+.mem-search .input { flex: 1 1 220px; min-width: 0; }
+.mem-card .mem-actions { margin-top: 6px; }
+.mem-card .mem-actions .btn { width: 100%; }
+@media (min-width: 768px) {
+  .mem-card .mem-actions .btn { width: auto; }
+}

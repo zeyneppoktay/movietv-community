@@ -1,0 +1,39 @@
+/* Public profile, member lists and profile settings. Uses the existing design tokens; mobile first (360px), then 768px and 1440px. */
+.pp { padding-bottom: 40px; }
+.pp .profile-head { align-items: flex-start; }
+.pp-id { min-width: 0; flex: 1 1 220px; }
+.pp-id h1 { overflow-wrap: anywhere; }
+.pp-chips { list-style: none; padding: 0; margin: 12px 0 0; }
+.pp-actions { display: flex; gap: 10px; flex-wrap: wrap; width: 100%; }
+.pp-actions .btn { flex: 1 1 100%; }
+.pp-msg { margin: 8px 0 0; }
+.pp-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.pp-kpis a.kpi { text-decoration: none; color: inherit; }
+.pp-kpis a.kpi:hover { border-color: var(--accent); }
+.pp-bio { white-space: pre-line; overflow-wrap: anywhere; margin-top: 8px; }
+.pp-sub { font-size: 1rem; margin-top: 18px; color: var(--muted); font-weight: 500; }
+.pp-members { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.pp-member { display: grid; gap: 4px; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: var(--r-md); min-width: 0; align-content: start; }
+.pp-member .p-title { font-weight: 600; overflow-wrap: anywhere; }
+.pp-member .p-text { margin: 2px 0 0; overflow-wrap: anywhere; }
+.pp-member .tag-sample { justify-self: start; }
+
+.pp-form { display: grid; gap: 18px; max-width: 720px; }
+.pp-form .field, .pp-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.pp-genre-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-top: 6px; }
+.pp-genre { align-items: center; min-height: 44px; }
+.pp-form .row-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (min-width: 768px) {
+  .pp-actions { width: auto; margin-left: auto; }
+  .pp-actions .btn { flex: 0 0 auto; }
+  .pp-kpis { grid-template-columns: repeat(2, minmax(0, 220px)); }
+  .pp-members { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pp-genre-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1440px) {
+  .pp-members { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pp-genre-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.mem-demo { margin-top: 32px; padding-top: 8px; border-top: 1px dashed var(--line-soft); }

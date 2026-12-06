@@ -1,0 +1,6 @@
+/* Registration form: the hint and the error of a field share one line (the hint is hidden while an error shows),
+   and the error line keeps its height, so nothing jumps while someone types or tabs between fields. */
+.field .hint[hidden] { display: none; }
+.field .hint:not([hidden]) + .field-error:empty { display: none; }
+.field-error { min-height: 1.3em; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .auth-card .field-error, .auth-card .field .hint { min-height: 2.6em; } }

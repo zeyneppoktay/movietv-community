@@ -1,0 +1,42 @@
+@section Head { <link rel="stylesheet" href="~/css/messages.css" asp-append-version="true"> }
+<div class="container msg" id="msg-inbox">
+  <div class="page-head">
+    <h1>Messages</h1>
+    <p class="lead">Private conversations with other members. Only the two of you can read them.</p>
+  </div>
+  <noscript><p class="form-error" role="alert">JavaScript is required to load your conversations.</p></noscript>
+
+  <p class="small muted" id="msg-status" role="status" aria-live="polite">Loading…</p>
+  <div id="msg-region" aria-busy="true">
+    <ul class="msg-list" id="msg-list" aria-label="Your conversations"></ul>
+    <div class="empty-results" id="msg-empty" hidden>
+      <h3>No conversations yet</h3>
+      <p>To start one, open a member's public profile and choose <b>Message</b>. Both of you need a public profile to start a conversation.</p>
+    </div>
+    <div class="empty-results error-state" id="msg-error" role="alert" hidden>
+      <h3>We couldn't load your messages</h3>
+      <p id="msg-error-text">Please try again.</p>
+      <button class="btn btn-primary" type="button" id="msg-retry" style="margin-top:14px">Try again</button>
+    </div>
+    <nav class="pager" id="msg-pager" aria-label="Conversation pages" hidden></nav>
+  </div>
+
+  <section class="panel-section" aria-labelledby="msg-contacts-h" id="msg-contacts">
+    <h2 id="msg-contacts-h">Following</h2>
+    <p class="small muted">Members you follow. Following someone doesn't start a conversation: choose <b>Message</b> to write to them. Both of you need a public profile.</p>
+    <p class="small muted" id="msg-contacts-note" role="status" aria-live="polite" hidden></p>
+    <ul class="msg-contacts-list" id="msg-contacts-list" aria-label="Members you follow"></ul>
+    <div class="empty-results" id="msg-contacts-empty" hidden>
+      <h3>You aren't following anyone yet</h3>
+      <p>Find members in the <a href="/Members">member directory</a>, follow them, and they will show up here.</p>
+    </div>
+    <nav class="pager" id="msg-contacts-pager" aria-label="Following pages" hidden></nav>
+  </section>
+
+  <section class="panel-section" aria-labelledby="msg-blocked-h" id="msg-blocked" hidden>
+    <h2 id="msg-blocked-h">Blocked members</h2>
+    <p class="small muted">Blocked members can't start a conversation with you or send you new messages. They are not told.</p>
+    <ul class="msg-blocked-list" id="msg-blocked-list"></ul>
+  </section>
+</div>
+@section Scripts { <script src="~/js/messages.js" asp-append-version="true"></script> }

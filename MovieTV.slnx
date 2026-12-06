@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MovieTV.Web/MovieTV.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MovieTV.Tests/MovieTV.Tests.csproj" />
+  </Folder>
+</Solution>

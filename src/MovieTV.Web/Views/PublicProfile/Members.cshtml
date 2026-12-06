@@ -1,0 +1,61 @@
+@model MemberListPageViewModel
+@{
+    var p = Model.Profile;
+    var isFollowers = Model.Kind == "followers";
+    var heading = isFollowers ? "Followers" : "Following";
+    var basePath = "/u/" + p.UserName + "/" + Model.Kind;
+}
+@section Head { <link rel="stylesheet" href="~/css/public-profile.css" asp-append-version="true"> }
+<div class="container pp">
+  <div class="page-head">
+    <p class="small"><a href="/u/@p.UserName">&larr; Back to @p.DisplayName</a></p>
+    <h1 id="pp-list-title">@heading</h1>
+    <p class="lead">@(isFollowers ? "Members who follow" : "Members followed by") @p.DisplayName. @(isFollowers ? "Only real members whose profiles you can see are listed and counted." : "Real members whose profiles you can see are listed and counted, together with any labelled Sample members that can be followed.")</p>
+  </div>
+
+  <p class="small muted" id="pp-list-total">@Model.Members.Total @(isFollowers ? "real " : "")@(Model.Members.Total == 1 ? "member" : "members")</p>
+  @if (Model.Members.Items.Count == 0)
+  {
+    <div class="empty-results" id="pp-list-empty"><h3>@(isFollowers ? "No followers to show yet" : "Not following anyone you can see yet")</h3></div>
+  }
+  else
+  {
+    <ul class="pp-members" id="pp-members">
+      @foreach (var m in Model.Members.Items)
+      {
+        <li class="pp-member">
+          <a class="p-title" href="/u/@m.UserName">@m.DisplayName</a>
+          <span class="small muted">@("@" + m.UserName)</span>
+          @if (m.IsSample) { <span class="tag-sample" title="Fictional sample member">Sample / Fictional</span> }
+          @if (!string.IsNullOrWhiteSpace(m.Bio)) { <p class="p-text">@m.Bio</p> }
+        </li>
+      }
+    </ul>
+    @if (Model.TotalPages > 1)
+    {
+      <nav class="pager" aria-label="Pages">
+        @if (Model.Members.Page > 1) { <a class="btn" href="@basePath?page=@(Model.Members.Page - 1)">Previous</a> }
+        <span class="pager-info">Page @Model.Members.Page of @Model.TotalPages</span>
+        @if (Model.Members.Page < Model.TotalPages) { <a class="btn" href="@basePath?page=@(Model.Members.Page + 1)">Next</a> }
+      </nav>
+    }
+  }
+  @if (Model.Demo is { Items.Count: > 0 })
+  {
+    <section class="mem-demo" id="pp-demo" aria-labelledby="pp-demo-h">
+      <h2 id="pp-demo-h">Demo (fictional)</h2>
+      <p class="small muted">Fictional sample members created for the project demo. They are not real people and are not included in the counts above.</p>
+      <ul class="pp-members" id="pp-demo-members">
+        @foreach (var d in Model.Demo.Items)
+        {
+          <li class="pp-member">
+            <a class="p-title" href="/u/@d.UserName">@d.DisplayName</a>
+            <span class="small muted">@("@" + d.UserName)</span>
+            <span class="tag-sample" title="Fictional sample member">Sample / Fictional</span>
+            @if (!string.IsNullOrWhiteSpace(d.Bio)) { <p class="p-text">@d.Bio</p> }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

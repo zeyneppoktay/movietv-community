@@ -1,0 +1,139 @@
+﻿@using Microsoft.Extensions.Options
+@using MovieTV.Web.Options
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject MovieTV.Web.Services.AI.IAIService Ai
+@functions {
+    static Microsoft.AspNetCore.Html.IHtmlContent Icon(string d, int size = 16) =>
+        new Microsoft.AspNetCore.Html.HtmlString($"<svg width=\"{size}\" height=\"{size}\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">{d}</svg>");
+    const string IHome = "<path d=\"M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>";
+    const string IGrid = "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/>";
+    const string ISparkle = "<path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z\"/>";
+    const string IBookmark = "<path d=\"M6 3h12v18l-6-4-6 4z\"/>";
+    const string ILayers = "<path d=\"m12 3 9 5-9 5-9-5zM3 13l9 5 9-5\"/>";
+    const string ISearch = "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>";
+    const string IFilm = "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4\"/>";
+    const string IMenu = "<path d=\"M4 7h16M4 12h16M4 17h16\"/>";
+    const string IUsers = "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5\"/>";
+    const string IPulse = "<path d=\"M3 12h4l3-8 4 16 3-8h4\"/>";
+    const string IHeart = "<path d=\"M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z\"/>";
+    const string IChat = "<path d=\"M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z\"/>";
+    const string IFlag = "<path d=\"M5 21V4M5 4h11l-2 4 2 4H5\"/>";
+    const string IInfo = "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 8v.5\"/>";
+    string? Cur(string key) => (ViewData["Nav"] as string) == key ? "page" : null;
+}
+@{
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var display = isAuth ? (User.FindFirst("display_name")?.Value ?? User.Identity!.Name ?? "") : "";
+    var first = display.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? display;
+    var initials = string.Concat(display.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@(ViewData["Title"] is string t && t.Length > 0 ? t + " · " : "")Movie/TV Community</title>
+  <meta name="request-verification-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken">
+  <meta name="description" content="@(ViewData["Description"] ?? "Discover, rate and review movies and TV series, keep a watchlist and ask the AI discovery assistant.")">
+  <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/base.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/components.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/community.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/app.css" asp-append-version="true">
+  @await RenderSectionAsync("Head", required: false)
+</head>
+<body data-page="@(ViewData["Page"] ?? "")" data-auth="@(isAuth ? "1" : "0")">
+  <header id="site-header">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="demo-banner"><div class="container">@Icon(IInfo, 14)<span><b>Project demo.</b> Movie and TV data comes from TMDB. Community members and reviews marked <b>Sample</b> are fictional. @(Ai.Provider.IsMock
+        ? "AI answers are simulated Demo AI responses made by fixed rules, not by an AI model."
+        : "AI answers may come from a cloud AI provider, a locally running AI model or the simulated Demo AI; check the label on each answer.")</span></div></div>
+    <div class="site-header"><div class="container">
+      <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Movie/TV Community home"><span class="brand-mark">@Icon(IFilm, 18)</span>Movie/TV Community</a>
+      <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">@Icon(IMenu, 20)</button>
+      <div class="nav-wrap" id="main-nav">
+        <nav class="nav" aria-label="Main">
+          <a asp-controller="Home" asp-action="Index" data-nav="home" aria-current="@Cur("home")">@Icon(IHome)Home</a>
+          <a asp-controller="Browse" asp-action="Index" data-nav="browse" aria-current="@Cur("browse")">@Icon(IGrid)Browse</a>
+          <a asp-controller="AIDiscovery" asp-action="Index" data-nav="ai" aria-current="@Cur("ai")">@Icon(ISparkle)AI Discovery</a>
+          <a asp-controller="Watchlist" asp-action="Index" data-nav="watchlist" aria-current="@Cur("watchlist")">@Icon(IBookmark)Watchlist</a>
+          <a href="/Members" data-nav="members" aria-current="@Cur("members")">@Icon(IUsers)Members</a>
+          @if (User.Identity?.IsAuthenticated == true)
+          {
+            <a href="/Feed" data-nav="feed" aria-current="@Cur("feed")">@Icon(IPulse)Feed</a>
+            <a href="/Matches" data-nav="matches" aria-current="@Cur("matches")">@Icon(IHeart)Matches</a>
+            <a href="/Messages" data-nav="messages" aria-current="@Cur("messages")">@Icon(IChat)Messages</a>
+          }
+          @if (User.IsInRole(Roles.Admin))
+          {
+            <a asp-controller="Admin" asp-action="Index" data-nav="admin" aria-current="@Cur("admin")">@Icon(ILayers)Admin</a>
+            <a href="/AdminReports" data-nav="reports" aria-current="@Cur("reports")">@Icon(IFlag)Reports</a>
+            <a href="/Admin/AiCostOptimization" data-nav="aicost" aria-current="@Cur("aicost")">@Icon(ISparkle)AI Costs</a>
+          }
+        </nav>
+        <form class="nav-search" role="search" asp-controller="Browse" asp-action="Index" method="get">
+          <label class="sr-only" for="nav-q">Search movies and TV shows</label>
+          <input id="nav-q" name="q" type="search" placeholder="Search titles" autocomplete="off" maxlength="80">
+          <button class="nav-search-btn" type="submit" aria-label="Search">@Icon(ISearch)</button>
+        </form>
+        <div class="auth-slot" data-auth>
+          @if (isAuth)
+          {
+            <div class="user-menu">
+              <button class="user-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu-list">
+                <span class="avatar sm" style="background:linear-gradient(135deg,hsl(265 42% 38%),hsl(305 38% 24%))" aria-hidden="true">@initials</span>
+                <span class="user-name">@first</span>
+              </button>
+              <ul class="user-list" id="user-menu-list" hidden>
+                <li class="user-who"><b>@display</b><span class="small muted">@@@User.Identity!.Name</span></li>
+                <li><a asp-controller="Profile" asp-action="Index">My profile</a></li>
+                <li><a asp-controller="Profile" asp-action="Settings">Profile settings</a></li>
+                <li><a href="/u/@Uri.EscapeDataString(User.Identity!.Name ?? "")">My public profile</a></li>
+                @if (User.IsInRole(Roles.Admin)) { <li><a asp-controller="Admin" asp-action="Index">Moderation</a></li> }
+                <li>
+                  <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit">Log out</button></form>
+                </li>
+              </ul>
+            </div>
+          }
+          else
+          {
+            <a class="btn btn-sm" asp-controller="Account" asp-action="Login">Log in</a>
+            <a class="btn btn-sm btn-primary" asp-controller="Account" asp-action="Register">Register</a>
+          }
+        </div>
+      </div>
+    </div></div>
+  </header>
+
+  <main id="main">
+    @RenderBody()
+  </main>
+
+  <footer id="site-footer">
+    <div class="site-footer"><div class="container">
+      <div class="foot-grid">
+        <div><b class="foot-brand">Movie/TV Community</b><p class="small muted">Discover, rate and review movies and TV series. &copy; 2026 Zeynep Oktay. All rights reserved.</p></div>
+        <nav aria-label="Footer"><ul class="foot-links">
+          <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+          <li><a asp-controller="Browse" asp-action="Index">Browse titles</a></li>
+          <li><a asp-controller="AIDiscovery" asp-action="Index">AI Discovery</a></li>
+          @if (!isAuth) { <li><a asp-controller="Account" asp-action="Login">Log in</a></li> }
+        </ul></nav>
+      </div>
+      <div class="small faint foot-note">
+        <p>This product uses the <a href="https://www.themoviedb.org/" rel="noopener noreferrer" target="_blank">TMDB</a> API but is not endorsed or certified by TMDB. Movie and TV information and images are provided by TMDB.</p>
+        <p id="foot-sample">Sample content: community members, reviews and activity labelled Sample are fictional demo content.</p>
+        <p id="foot-ai">AI responses: @(Ai.Provider.IsMock
+            ? "this site is currently set to the simulated Demo AI, which follows fixed rules."
+            : "these come from the configured AI providers (cloud or local), or from the simulated Demo AI when it stands in. The label on each answer names its source.")</p>
+      </div>
+    </div></div>
+  </footer>
+
+  <script src="~/js/site.js" asp-append-version="true"></script>
+  <script src="~/js/watchlist.js" asp-append-version="true"></script>
+  @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

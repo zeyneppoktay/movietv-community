@@ -1,0 +1,43 @@
+@model LoginViewModel
+@{
+    ViewData["Page"] = "login";
+    ViewContext.ClientValidationEnabled = false;   // the page validates with auth-forms.js; the tag helpers' data-val-* attributes would only repeat each message in the markup
+}
+<div class="container"><div class="auth-wrap">
+  <div class="auth-card">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+      <div id="already">
+        <h2>You are logged in</h2>
+        <p class="muted" style="margin-top:8px">Signed in as <b>@User.Identity.Name</b>.</p>
+        <div class="dlg-actions">
+          <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Go to Home</a>
+          <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline"><button class="btn" type="submit">Log out</button></form>
+        </div>
+      </div>
+    }
+    else
+    {
+      <div id="auth-form-wrap">
+        <h1>Log in</h1><p class="muted">Welcome back to Movie/TV Community.</p>
+        @if (Model.DemoEnabled)
+        {
+          <div class="demo-box" style="margin-top:18px"><b>Demo account (Development mode)</b><span>A seeded sample account for trying the app.</span>
+            <form asp-action="DemoLogin" method="post"><input type="hidden" name="role" value="user"><input type="hidden" name="returnUrl" value="@Model.ReturnUrl"><button class="btn btn-primary" type="submit" id="demo-login">Continue as Demo User</button></form></div>
+          <div class="demo-box" style="margin-top:12px"><b>Demo admin (Development mode)</b><span>The administrator has no shortcut. Log in below with the username reel_admin (the box takes the username, not an e-mail address) and the demo administrator password: the one in your own User Secrets if you set Demo:AdminPassword on this computer, otherwise the README one.</span></div>
+        }
+        <form id="login-form" asp-action="Login" method="post" novalidate>
+          <input type="hidden" asp-for="ReturnUrl">
+          @if (Model.DemoEnabled) { <div class="or-line">or log in with a username</div> }
+          <div class="form-error" id="form-error" role="alert" @(ViewData.ModelState[string.Empty]?.Errors.Count > 0 ? "" : "hidden")>@Html.ValidationSummary(true, "", new { @class = "" })</div>
+          <div class="field"><label for="l-user">Username</label><input class="input" id="l-user" asp-for="Username" type="text" autocomplete="username" aria-describedby="l-user-err" maxlength="40"><span class="field-error" id="l-user-err" role="alert" asp-validation-for="Username"></span></div>
+          <div class="field"><label for="l-pass">Password</label><input class="input" id="l-pass" asp-for="Password" type="password" autocomplete="current-password" aria-describedby="l-pass-err" maxlength="64" value=""><span class="field-error" id="l-pass-err" role="alert" asp-validation-for="Password"></span></div>
+          <button class="btn btn-primary" type="submit">Log in</button>
+        </form>
+        <p class="switch-link">New here? <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a></p>
+      </div>
+    }
+  </div>
+  <aside class="auth-side"><h2>Why log in?</h2><ul><li>Rate titles and write reviews</li><li>Keep a personal watchlist and track what you have watched</li><li>Get personalised AI recommendations from your preferences and watchlist</li></ul></aside>
+</div></div>
+@section Scripts { <script src="~/js/auth-forms.js" asp-append-version="true"></script> }

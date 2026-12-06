@@ -1,0 +1,126 @@
+@model AiPageViewModel
+@{
+    ViewData["Page"] = "ai-discovery";
+    var examples = new[]
+    {
+        (Icon: "♡", Label: "Sad, but wanting hope", Text: "I feel depressed. I want something emotionally relatable but ultimately hopeful."),
+        (Icon: "☕", Label: "Cozy rainy-day series", Text: "Something cozy and funny for a rainy Sunday, a feel-good TV series I can binge."),
+        (Icon: "✦", Label: "Mind-bending sci-fi", Text: "Mind-bending sci-fi that keeps me thinking for days."),
+        (Icon: "♥", Label: "After a breakup", Text: "I just went through a breakup. Something bittersweet and healing, not too sad."),
+        (Icon: "◉", Label: "Tense thriller", Text: "Edge-of-my-seat tense thriller, dark and smart, no horror."),
+        (Icon: "★", Label: "Underdog stories", Text: "Inspiring underdog stories about people who refuse to give up."),
+    };
+    var chips = new[]
+    {
+        ("Hopeful", "ultimately hopeful"), ("Cozy", "cozy and comforting"), ("Funny", "funny"), ("Tearjerker", "emotional tearjerker"),
+        ("Mind-bending", "mind-bending"), ("Tense", "tense and gripping"), ("Romantic", "romantic"), ("Inspiring", "inspiring"), ("No horror", "no horror"),
+    };
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+<div class="container stack" style="--gap:32px">
+  <partial name="_AiNav" model='"mood"' />
+
+  @if (Model.IsSampleMode)
+  {
+    <p class="source-note is-sample" role="status">Sample data: no TMDB access token is configured, so recommendations are chosen from only 11 sample titles. Add a token to search the real TMDB catalog.</p>
+  }
+  @if (Model.IsMock)
+  {
+    <p class="note sim"><b>@(Model.ProviderLabel).</b> It looks for a few keywords (such as “hopeful”, “funny” or “sci-fi”), maps them to genres and ranks real TMDB titles in those genres. It does not understand moods or full sentences, and match scores come from fixed rules. Titles, posters and ratings come from TMDB.</p>
+  }
+  else
+  {
+    <p class="note sim"><b>@(Model.ProviderLabel).</b> The AI only chooses among real TMDB titles and explains why. Titles, posters and ratings come from TMDB.</p>
+  }
+
+  <section class="hero">
+    <p class="eyebrow">Mood &amp; content discovery</p>
+    <h1>Tell us how you feel.<br>We'll find what to watch.</h1>
+    <p class="lead">Describe a mood, a moment or a very specific craving in your own words. We turn it into a search of the <em>real</em> movie and TV catalog and explain why each title fits.</p>
+
+    <form id="mood-form" class="prompt-card" novalidate>
+      <label for="prompt" class="sr-only">Describe what you want to watch</label>
+      <textarea id="prompt" maxlength="400" rows="4" aria-describedby="prompt-error char-count" placeholder="e.g. “I feel depressed. I want something emotionally relatable but ultimately hopeful.”"></textarea>
+      <div class="row between" style="margin-top:6px"><span id="prompt-error" class="err" role="alert"></span><span id="char-count" class="small faint">0 / 400</span></div>
+
+      @if (Model.MoodTextGoesToCloud)
+      {
+        <p class="note sim" id="mood-cloud-note" role="note"><b>Your typed mood text is sent to Groq,</b> a cloud AI provider, with public movie and TV details. Your ratings, watch history, profile and messages are not sent. Please leave out personal or sensitive details. If Groq cannot answer, a model on this server (Ollama) is tried, then, where enabled, the simulated Demo AI.</p>
+      }
+
+      <div class="prompt-tools">
+        <div>
+          <div class="tool-label" id="type-label">Show me</div>
+          <div class="seg" id="type-seg" role="group" aria-labelledby="type-label">
+            <button type="button" data-type="both" aria-pressed="true">Movies + TV</button>
+            <button type="button" data-type="movie" aria-pressed="false">Movies</button>
+            <button type="button" data-type="tv" aria-pressed="false">TV series</button>
+          </div>
+        </div>
+        <div style="flex:1;min-width:260px">
+          <div class="tool-label" id="chips-label">Mood &amp; preferences <span class="faint">(optional: adds words to your request)</span></div>
+          <div class="chip-row" id="chips" role="group" aria-labelledby="chips-label">
+            @foreach (var c in chips) { <button type="button" class="chip" data-phrase="@c.Item2" aria-pressed="false">@c.Item1</button> }
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-tools">
+        <label class="check" for="hide-seen"><input type="checkbox" id="hide-seen" checked><span>Hide titles I have already rated, reviewed or watched</span></label>
+      </div>
+
+      <div class="row between" style="margin-top:20px">
+        <span class="small faint">Tip: press Ctrl + Enter to discover@(signedIn ? "" : ". You will be asked to log in first.")</span>
+        <button type="submit" class="btn btn-primary btn-lg" id="mood-submit">Discover</button>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="ex-h">
+    <div class="row between"><h2 id="ex-h" class="section-title">Not sure what to type? Try one</h2><span class="small muted">Click to fill the box, then press Discover</span></div>
+    <div class="examples" id="examples">
+      @foreach (var e in examples)
+      {
+        <button type="button" class="example" data-text="@e.Text"><span class="a-ico" aria-hidden="true">@e.Icon</span><span><b>@e.Label</b><span class="small muted" style="display:block">@e.Text</span></span></button>
+      }
+    </div>
+  </section>
+
+  <section id="mood-results" aria-labelledby="res-h" tabindex="-1" hidden>
+    <div class="ai-results-head">
+      <h2 id="res-h" class="section-title" tabindex="-1">Your matches</h2>
+      <p class="ai-provider" id="res-provider"></p>
+    </div>
+    <div class="prompt-echo" id="res-echo" hidden></div>
+    <p class="small muted" id="res-understood"></p>
+    <p class="source-note" id="res-catalog-note" role="status" hidden></p>
+    <p class="note" id="res-notice" role="status" hidden></p>
+
+    <div id="res-region" aria-busy="false">
+      <p id="res-count" class="muted" role="status" aria-live="polite"></p>
+      <div class="pgrid" id="res-grid"></div>
+      <div class="empty-results" id="res-empty" hidden>
+        <h3>No matching titles</h3>
+        <p id="res-empty-text">Try describing it differently, or pick a mood chip.</p>
+      </div>
+      <div class="empty-results error-state" id="res-error" role="alert" hidden>
+        <h3>We couldn't get your matches</h3>
+        <p id="res-error-text">Please try again in a moment.</p>
+        <button class="btn btn-primary" type="button" id="res-retry" style="margin-top:14px">Try again</button>
+      </div>
+    </div>
+  </section>
+  <section id="mood-members" aria-labelledby="mm-h" hidden>
+    <div class="ai-results-head"><h2 id="mm-h" class="section-title">AI Member Recommendations</h2></div>
+    <p class="small muted">AI-generated suggestions: your mood is interpreted by the AI, and this site calculates how well each member's public ratings, reviews and favourite genres fit it. Only 80% or higher is shown. This is not the Follow-based match percentage.</p>
+    <p class="small muted" id="mm-status" role="status" aria-live="polite"></p>
+    <ul class="mm-list" id="mm-list"></ul>
+  </section>
+  <noscript><p class="note">AI Discovery needs JavaScript to load titles from the catalog.</p></noscript>
+</div>
+@section Scripts {
+  <script src="~/js/catalog.js" asp-append-version="true"></script>
+  <script src="~/js/ai-common.js" asp-append-version="true"></script>
+  <script src="~/js/ai-mood.js" asp-append-version="true"></script>
+  <script src="~/js/ai-members.js" asp-append-version="true"></script>
+}
